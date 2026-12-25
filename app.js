@@ -523,11 +523,20 @@
     }
   }
 
+  async function fetchJsonWithRootFallback(filename) {
+    for (const path of [`./data/${filename}`, `./${filename}`]) {
+      try {
+        const resp = await fetch(path);
+        if (resp.ok) return await resp.json();
+      } catch (_) {}
+    }
+    return null;
+  }
+
   async function loadMusicLibrary() {
     try {
-      const resp = await fetch("./data/music_library.json");
-      if (!resp.ok) return;
-      const raw = await resp.json();
+      const raw = await fetchJsonWithRootFallback("music_library.json");
+      if (!raw) return;
       const list = Array.isArray(raw) ? raw : (raw.tracks || []);
       hostState.tracks = list;
 
@@ -1230,9 +1239,8 @@
   async function loadSecondHandData() {
     // 1. Load offline seed first so UI is never empty
     try {
-      const resp = await fetch("./data/seed_secondhands.json");
-      if (resp.ok) {
-        const seed = await resp.json();
+      const seed = await fetchJsonWithRootFallback("seed_secondhands.json");
+      if (seed) {
         if (seed.humanaCycle) {
           state.humanaCycle = {
             current_cycle_start: seed.humanaCycle.currentCycleStart,
