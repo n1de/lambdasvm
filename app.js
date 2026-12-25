@@ -483,12 +483,436 @@
   }
 
   // =========================================================================
-  // MODULE A: GUESS THE MUSIC MULTIPLAYER CLIENT
+  // MODULE A: GUESS THE MUSIC (HUB + GUEST + WEB HOST + SOLO + PLAYLISTS)
   // =========================================================================
+  const hostState = {
+    role: "GUEST", // "GUEST" | "HOST" | "SOLO"
+    tracks: [],
+    playlists: [],
+    selectedPlaylist: "Mix / Всі треки",
+    mode: "MULTIPLE_CHOICE",
+    totalRounds: 10,
+    maxAttempts: 0,
+    players: [],
+    queue: [],
+    activeTrack: null,
+    roundIndex: 0,
+    skipVoters: new Set(),
+    previewCache: new Map(),
+  };
+
   function showMusicPanel(panelId) {
-    ["musicJoinPanel", "musicLobbyPanel", "musicPlayPanel", "musicRevealPanel"].forEach((id) => {
+    [
+      "musicHubPanel",
+      "musicJoinPanel",
+      "musicPlaylistsPanel",
+      "musicPlaylistDetailPanel",
+      "musicLobbyPanel",
+      "musicPlayPanel",
+      "musicRevealPanel",
+    ].forEach((id) => {
       $(id).classList.toggle("hidden", id !== panelId);
     });
+  }
+
+  function stopHostAudio() {
+    const audio = $("hostAudioPlayer");
+    if (audio) {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+  }
+
+  async function loadMusicLibrary() {
+    try {
+      const resp = await fetch("./data/music_library.json");
+      if (!resp.ok) return;
+      const raw = await resp.json();
+      const list = Array.isArray(raw) ? raw : (raw.tracks || []);
+      hostState.tracks = list;
+
+      const catCounts = new Map();
+      list.forEach((t) => {
+        (t.categories || ["Mix / Всі треки"]).forEach((c) => {
+          catCounts.set(c, (catCounts.get(c) || 0) + 1);
+        });
+      });
+      hostState.playlists = [
+        { name: "Mix / Всі треки", count: list.length },
+        ...[...catCounts.entries()]
+          .filter(([name]) => name !== "Mix / Всі треки")
+          .sort((a, b) => b[1] - a[1])
+          .map(([name, count]) => ({ name, count })),
+      ];
+
+      $("musicPlaylistsCount").textContent = `Плейлисти (${hostState.playlists.length})`;
+
+      const sel = $("hostPlaylistSelect");
+      sel.innerHTML = "";
+      hostState.playlists.forEach((pl) => {
+        const opt = document.createElement("option");
+        opt.value = pl.name;
+        opt.textContent = `${pl.name} (${pl.count})`;
+        sel.appendChild(opt);
+      });
+      renderPlaylistsGrid();
+    } catch (_) {}
+  }
+
+  function renderPlaylistsGrid() {
+    const grid = $("playlistsGrid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    hostState.playlists.forEach((pl, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "tile-btn" + (idx === 0 ? " tile-accent" : "");
+      btn.innerHTML = `<span class="tile-label">${escapeHtml(pl.name)}</span><span class="muted">${pl.count} тр.</span>`;
+      btn.addEventListener("click", () => openPlaylistDetail(pl.name));
+      grid.appendChild(btn);
+    });
+  }
+
+  function openPlaylistDetail(name) {
+    $("playlistDetailTitle").textContent = name;
+    const listEl = $("playlistDetailList");
+    listEl.innerHTML = "";
+    const filtered = name === "Mix / Всі треки"
+      ? hostState.tracks
+      : hostState.tracks.filter((t) => (t.categories || []).includes(name));
+    filtered.forEach((t) => {
+      const row = document.createElement("div");
+      row.className = "store-card";
+      row.innerHTML = `<strong class="title-md">${escapeHtml(t.title)}</strong><span class="muted">${escapeHtml(t.artist)}</span>`;
+      listEl.appendChild(row);
+    });
+    showMusicPanel("musicPlaylistDetailPanel");
+  }
+
+  function normalizeMusicStr(s) {
+    return String(s || "")
+      .toLowerCase()
+      .replace(/\(.*?\)|\[.*?\]/g, " ")
+      .replace(/feat\.?|ft\.?|&/g, " ")
+      .replace(/[^a-z0-9а-яіїєґ\s]/gi, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function matchesPartialMusic(inputNorm, targetNorm) {
+    if (!inputNorm || !targetNorm) return false;
+    if (inputNorm === targetNorm) return true;
+    if (inputNorm.length >= 4 && (targetNorm.includes(inputNorm) || inputNorm.includes(targetNorm))) {
+      const stop = new Set(["the", "and", "for", "you", "your", "with", "from", "that", "this", "are", "was", "have"]);
+      const words = inputNorm.split(" ").filter((w) => w.length >= 2 && !stop.has(w));
+      if (inputNorm.length >= 7 && words.length >= 2 && targetNorm.includes(inputNorm)) return true;
+      if (inputNorm.length >= Math.max(4, targetNorm.length * 0.55) && targetNorm.includes(inputNorm)) return true;
+    }
+    return false;
+  }
+
+  function evaluateHostFuzzyGuess(rawInput, track) {
+    const norm = normalizeMusicStr(rawInput);
+    if (!norm) return 0;
+    const tNorm = normalizeMusicStr(track.title);
+    const aNorm = normalizeMusicStr(track.artist);
+    const hitTitle = matchesPartialMusic(norm, tNorm) || (norm.includes(tNorm) && tNorm.length >= 3);
+    const hitArtist = matchesPartialMusic(norm, aNorm) || (norm.includes(aNorm) && aNorm.length >= 3);
+    if (hitTitle && hitArtist) return 100;
+    if (hitTitle) return 75;
+    if (hitArtist) return 45;
+    return 0;
+  }
+
+  async function resolveItunesPreview(track) {
+    const key = `${track.artist}::${track.title}`;
+    if (hostState.previewCache.has(key)) return hostState.previewCache.get(key);
+    try {
+      const q = encodeURIComponent(`${track.artist} ${track.title}`);
+      const resp = await fetch(`https://itunes.apple.com/search?term=${q}&media=music&limit=3`);
+      if (resp.ok) {
+        const data = await resp.json();
+        const hit = (data.results || []).find((r) => r.previewUrl);
+        if (hit) {
+          const info = { previewUrl: hit.previewUrl, artworkUrl: hit.artworkUrl100 || "" };
+          hostState.previewCache.set(key, info);
+          return info;
+        }
+      }
+    } catch (_) {}
+    return { previewUrl: "", artworkUrl: "" };
+  }
+
+  function broadcastHostLobbyState() {
+    if (hostState.role !== "HOST") return;
+    sendMusicPacket("LOBBY_STATE", {
+      roomCode: state.roomCode,
+      playlistName: hostState.selectedPlaylist,
+      mode: hostState.mode,
+      totalRounds: hostState.totalRounds,
+      maxAttempts: hostState.maxAttempts,
+      players: hostState.players,
+    });
+  }
+
+  function renderHostLobbyUi() {
+    renderPlayersList($("lobbyPlayersList"), hostState.players, true);
+  }
+
+  async function openHostOrSoloLobby(isSolo) {
+    if (!isSolo && !supabaseClient) {
+      showToast("Supabase не налаштовано для онлайн-хосту");
+      return;
+    }
+    state.musicNick = $("playerNameInput").value.trim() || state.musicNick || "Хост";
+    localStorage.setItem("lsvm_music_nick", state.musicNick);
+    await disconnectMusic(true);
+
+    hostState.role = isSolo ? "SOLO" : "HOST";
+    hostState.players = [
+      {
+        playerId: state.playerId,
+        playerName: state.musicNick,
+        totalScore: 0,
+        lastRoundScore: 0,
+        hasAnsweredCurrentRound: false,
+        isHost: true,
+      },
+    ];
+
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const code = isSolo
+      ? "SOLO"
+      : Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+    state.roomCode = code;
+
+    $("lobbyCodeLabel").textContent = isSolo ? "РЕЖИМ" : "КОД КІМНАТИ";
+    $("lobbyRoomCode").textContent = code;
+    $("guestLobbyMeta").classList.add("hidden");
+    $("guestWaitHint").classList.add("hidden");
+    $("hostLobbyControls").classList.remove("hidden");
+    $("btnHostClearScores").classList.remove("hidden");
+    renderHostLobbyUi();
+    showMusicPanel("musicLobbyPanel");
+
+    if (!isSolo && supabaseClient) {
+      state.transport = "supabase";
+      const channel = supabaseClient.channel(`room:${code}`, {
+        config: { broadcast: { self: false } },
+      });
+      ["PLAYER_JOIN", "PLAYER_GUESS", "VOTE_SKIP"].forEach((evt) => {
+        channel.on("broadcast", { event: evt }, ({ payload }) => {
+          const raw = payload && payload.payloadJson ? payload.payloadJson : JSON.stringify(payload);
+          let parsed = null;
+          try {
+            parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+          } catch (_) {
+            return;
+          }
+          if (evt === "PLAYER_JOIN") {
+            const existing = hostState.players.find((p) => p.playerId === parsed.playerId);
+            if (existing) {
+              existing.playerName = parsed.playerName || existing.playerName;
+            } else {
+              hostState.players.push({
+                playerId: parsed.playerId,
+                playerName: parsed.playerName || "Гравець",
+                totalScore: 0,
+                lastRoundScore: 0,
+                hasAnsweredCurrentRound: false,
+                isHost: false,
+              });
+            }
+            renderHostLobbyUi();
+            broadcastHostLobbyState();
+          } else if (evt === "PLAYER_GUESS") {
+            handleHostGuess(parsed);
+          } else if (evt === "VOTE_SKIP") {
+            handleHostVoteSkip(parsed.playerId);
+          }
+        });
+      });
+      channel.subscribe((status) => {
+        if (status === "SUBSCRIBED") {
+          broadcastHostLobbyState();
+          showToast(`Кімната ${code} відкрита!`);
+        }
+      });
+      state.realtimeChannel = channel;
+    }
+  }
+
+  async function startHostMatch() {
+    hostState.selectedPlaylist = $("hostPlaylistSelect").value || "Mix / Всі треки";
+    hostState.totalRounds = Math.min(50, Math.max(1, Number($("hostRoundsInput").value) || 10));
+    hostState.maxAttempts = Math.min(20, Math.max(0, Number($("hostAttemptsInput").value) || 0));
+
+    const pool = hostState.selectedPlaylist === "Mix / Всі треки"
+      ? [...hostState.tracks]
+      : hostState.tracks.filter((t) => (t.categories || []).includes(hostState.selectedPlaylist));
+
+    if (!pool.length) {
+      showToast("Плейлист порожній");
+      return;
+    }
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    hostState.queue = pool.slice(0, hostState.totalRounds);
+    hostState.totalRounds = hostState.queue.length;
+    hostState.roundIndex = 0;
+
+    // Unlock audio element on user click for iOS Safari
+    const audio = $("hostAudioPlayer");
+    if (audio) {
+      try {
+        audio.play().catch(() => {});
+        audio.pause();
+      } catch (_) {}
+    }
+
+    await startNextHostRound();
+  }
+
+  async function startNextHostRound() {
+    if (hostState.roundIndex >= hostState.queue.length) {
+      showMusicPanel("musicLobbyPanel");
+      return;
+    }
+    stopHostAudio();
+    const track = hostState.queue[hostState.roundIndex];
+    hostState.roundIndex += 1;
+    hostState.activeTrack = track;
+    hostState.skipVoters = new Set();
+    hostState.players.forEach((p) => {
+      p.hasAnsweredCurrentRound = false;
+      p.lastRoundScore = 0;
+    });
+
+    showToast("Завантаження треку…");
+    const media = await resolveItunesPreview(track);
+    hostState.activeTrack._artworkUrl = media.artworkUrl;
+
+    const options = [];
+    if (hostState.mode === "MULTIPLE_CHOICE") {
+      const correctLabel = `${track.artist} — ${track.title}`;
+      options.push(correctLabel);
+      const others = hostState.tracks.filter((t) => `${t.artist} — ${t.title}` !== correctLabel);
+      while (options.length < 4 && others.length > 0) {
+        const idx = Math.floor(Math.random() * others.length);
+        const pick = others.splice(idx, 1)[0];
+        const lbl = `${pick.artist} — ${pick.title}`;
+        if (!options.includes(lbl)) options.push(lbl);
+      }
+      options.sort(() => Math.random() - 0.5);
+    }
+
+    const startPayload = {
+      roundIndex: hostState.roundIndex,
+      totalRounds: hostState.totalRounds,
+      mode: hostState.mode,
+      durationSec: 30,
+      maxAttempts: hostState.maxAttempts,
+      options,
+    };
+
+    if (hostState.role === "HOST") {
+      sendMusicPacket("ROUND_START", startPayload);
+    }
+
+    // Play audio on Host/Solo device
+    const audio = $("hostAudioPlayer");
+    if (audio && media.previewUrl) {
+      audio.src = media.previewUrl;
+      audio.play().catch(() => showToast("Натисни екран для звуку (iOS)"));
+    } else if (!media.previewUrl) {
+      showToast("Прев'ю не знайдено — можна скіпнути");
+    }
+
+    handleMusicPacket("ROUND_START", startPayload);
+    $("playRoleHint").textContent = hostState.role === "SOLO" ? "Соло-режим" : "Звук грає на твоєму пристрої (Хост)";
+    broadcastHostRoundUpdate();
+  }
+
+  function broadcastHostRoundUpdate() {
+    const req = Math.floor(hostState.players.length / 2) + 1;
+    const payload = {
+      roundIndex: hostState.roundIndex,
+      leaderboard: hostState.players,
+      skipVotesCount: hostState.skipVoters.size,
+      skipVotesRequired: req,
+    };
+    if (hostState.role === "HOST") {
+      sendMusicPacket("ROUND_UPDATE", payload);
+    }
+    handleMusicPacket("ROUND_UPDATE", payload);
+  }
+
+  function handleHostGuess(guess) {
+    if (!hostState.activeTrack) return;
+    const p = hostState.players.find((x) => x.playerId === guess.playerId);
+    if (!p || p.hasAnsweredCurrentRound) return;
+
+    let pts = 0;
+    const correctLabel = `${hostState.activeTrack.artist} — ${hostState.activeTrack.title}`;
+    if (hostState.mode === "MULTIPLE_CHOICE") {
+      if (guess.choiceText === correctLabel) {
+        const speedBonus = Math.round(Math.max(0, 30 - (guess.elapsedSec || 0)) * 2);
+        pts = 100 + speedBonus;
+      }
+      p.hasAnsweredCurrentRound = true;
+    } else {
+      const combined = guess.artistInput || guess.titleInput || "";
+      pts = evaluateHostFuzzyGuess(combined, hostState.activeTrack);
+      if (pts > 0) {
+        pts += Math.round(Math.max(0, 30 - (guess.elapsedSec || 0)));
+        p.hasAnsweredCurrentRound = true;
+      } else if (hostState.maxAttempts > 0 && guess.finalAttempt) {
+        p.hasAnsweredCurrentRound = true;
+      }
+    }
+
+    if (pts > 0) {
+      p.lastRoundScore = pts;
+      p.totalScore = (p.totalScore || 0) + pts;
+    }
+
+    broadcastHostRoundUpdate();
+
+    if (hostState.players.every((x) => x.hasAnsweredCurrentRound)) {
+      finishHostRound();
+    }
+  }
+
+  function handleHostVoteSkip(voterId) {
+    if (!hostState.activeTrack) return;
+    hostState.skipVoters.add(voterId);
+    const req = Math.floor(hostState.players.length / 2) + 1;
+    broadcastHostRoundUpdate();
+    if (hostState.skipVoters.size >= req) {
+      finishHostRound();
+    }
+  }
+
+  function finishHostRound() {
+    if (!hostState.activeTrack) return;
+    stopHostAudio();
+    clearInterval(state.roundTimerId);
+    const track = hostState.activeTrack;
+    hostState.activeTrack = null;
+    const isMatchFinished = hostState.roundIndex >= hostState.totalRounds;
+    const endPayload = {
+      roundIndex: hostState.roundIndex,
+      correctTitle: track.title,
+      correctArtist: track.artist,
+      artworkUrl: track._artworkUrl || "",
+      leaderboard: hostState.players,
+      isMatchFinished,
+    };
+    if (hostState.role === "HOST") {
+      sendMusicPacket("ROUND_END", endPayload);
+    }
+    handleMusicPacket("ROUND_END", endPayload);
   }
 
   function sendMusicPacket(type, payloadObj) {
@@ -504,8 +928,11 @@
     }
   }
 
-  async function disconnectMusic() {
+  async function disconnectMusic(silent = false) {
     clearInterval(state.roundTimerId);
+    stopHostAudio();
+    hostState.activeTrack = null;
+    hostState.role = "GUEST";
     if (state.realtimeChannel && supabaseClient) {
       await supabaseClient.removeChannel(state.realtimeChannel);
     }
@@ -516,7 +943,7 @@
     }
     state.transport = null;
     state.roomCode = "";
-    showMusicPanel("musicJoinPanel");
+    if (!silent) showMusicPanel("musicHubPanel");
   }
 
   async function joinSupabaseMusicRoom() {
@@ -550,7 +977,12 @@
 
     channel.subscribe((status) => {
       if (status === "SUBSCRIBED") {
+        $("lobbyCodeLabel").textContent = "КІМНАТА";
         $("lobbyRoomCode").textContent = code;
+        $("guestLobbyMeta").classList.remove("hidden");
+        $("guestWaitHint").classList.remove("hidden");
+        $("hostLobbyControls").classList.add("hidden");
+        $("btnHostClearScores").classList.add("hidden");
         showMusicPanel("musicLobbyPanel");
         sendMusicPacket("PLAYER_JOIN", {
           playerId: state.playerId,
@@ -675,7 +1107,10 @@
       }
 
       renderPlayersList($("revealLeaderboard"), data.leaderboard || [], true);
-      $("btnRevealLeave").classList.toggle("hidden", !data.isMatchFinished);
+      const isHostOrSolo = hostState.role === "HOST" || hostState.role === "SOLO";
+      $("btnHostNextRound").classList.toggle("hidden", !isHostOrSolo || Boolean(data.isMatchFinished));
+      $("btnHostBackLobby").classList.toggle("hidden", !isHostOrSolo || !data.isMatchFinished);
+      $("btnRevealLeave").classList.toggle("hidden", isHostOrSolo || !data.isMatchFinished);
       showMusicPanel("musicRevealPanel");
     }
   }
@@ -720,7 +1155,12 @@
     state.roundTimerId = setInterval(() => {
       left = Math.max(0, left - 1);
       updateUi();
-      if (left <= 0) clearInterval(state.roundTimerId);
+      if (left <= 0) {
+        clearInterval(state.roundTimerId);
+        if (hostState.role === "HOST" || hostState.role === "SOLO") {
+          finishHostRound();
+        }
+      }
     }, 1000);
   }
 
@@ -730,18 +1170,23 @@
     const elapsedSec = Math.min(30, Math.max(0, (Date.now() - state.roundStartMs) / 1000));
     document.querySelectorAll("#playChoiceBox .choice-btn").forEach((b) => (b.disabled = true));
 
-    sendMusicPacket("PLAYER_GUESS", {
+    const payload = {
       playerId: state.playerId,
-      playerName: state.playerName,
+      playerName: state.musicNick,
       roundIndex: state.currentRoundIndex,
       choiceText,
       artistInput: "",
       titleInput: "",
       elapsedSec,
-    });
-    const fb = $("playFeedback");
-    fb.textContent = "Відповідь надіслано…";
-    fb.classList.remove("hidden");
+    };
+    if (hostState.role === "HOST" || hostState.role === "SOLO") {
+      handleHostGuess(payload);
+    } else {
+      sendMusicPacket("PLAYER_GUESS", payload);
+      const fb = $("playFeedback");
+      fb.textContent = "Відповідь надіслано…";
+      fb.classList.remove("hidden");
+    }
   }
 
   function submitFreeTextGuess() {
@@ -759,18 +1204,24 @@
     $("guessArtistInput").value = "";
 
     const elapsedSec = Math.min(30, Math.max(0, (Date.now() - state.roundStartMs) / 1000));
-    sendMusicPacket("PLAYER_GUESS", {
+    const payload = {
       playerId: state.playerId,
-      playerName: state.playerName,
+      playerName: state.musicNick,
       roundIndex: state.currentRoundIndex,
-      choiceText: null,
+      choiceText: "",
       artistInput: combined,
-      titleInput: "",
+      titleInput: combined,
       elapsedSec,
-    });
-    const fb = $("playFeedback");
-    fb.textContent = "Перевіряємо…";
-    fb.classList.remove("hidden");
+      finalAttempt: reachedLimit,
+    };
+    if (hostState.role === "HOST" || hostState.role === "SOLO") {
+      handleHostGuess(payload);
+    } else {
+      sendMusicPacket("PLAYER_GUESS", payload);
+      const fb = $("playFeedback");
+      fb.textContent = "Перевіряємо…";
+      fb.classList.remove("hidden");
+    }
   }
 
   // =========================================================================
@@ -1145,19 +1596,63 @@
 
   // --- Wire Event Listeners ---
   function bindEvents() {
+    $("btnMusicGoJoin").addEventListener("click", () => showMusicPanel("musicJoinPanel"));
+    $("btnJoinBack").addEventListener("click", () => showMusicPanel("musicHubPanel"));
+    $("btnMusicGoHost").addEventListener("click", () => openHostOrSoloLobby(false));
+    $("btnMusicGoSolo").addEventListener("click", () => openHostOrSoloLobby(true));
+    $("btnMusicGoPlaylists").addEventListener("click", () => showMusicPanel("musicPlaylistsPanel"));
+    $("btnPlaylistsBack").addEventListener("click", () => showMusicPanel("musicHubPanel"));
+    $("btnPlaylistDetailBack").addEventListener("click", () => showMusicPanel("musicPlaylistsPanel"));
+
+    $("btnHostModeChoice").addEventListener("click", () => {
+      hostState.mode = "MULTIPLE_CHOICE";
+      $("btnHostModeChoice").classList.add("active");
+      $("btnHostModeText").classList.remove("active");
+      broadcastHostLobbyState();
+    });
+    $("btnHostModeText").addEventListener("click", () => {
+      hostState.mode = "FREE_TEXT";
+      $("btnHostModeText").classList.add("active");
+      $("btnHostModeChoice").classList.remove("active");
+      broadcastHostLobbyState();
+    });
+    $("hostPlaylistSelect").addEventListener("change", () => {
+      hostState.selectedPlaylist = $("hostPlaylistSelect").value;
+      broadcastHostLobbyState();
+    });
+    $("btnHostStartMatch").addEventListener("click", startHostMatch);
+    $("btnHostNextRound").addEventListener("click", startNextHostRound);
+    $("btnHostBackLobby").addEventListener("click", () => {
+      renderHostLobbyUi();
+      showMusicPanel("musicLobbyPanel");
+      broadcastHostLobbyState();
+    });
+    $("btnHostClearScores").addEventListener("click", () => {
+      hostState.players.forEach((p) => {
+        p.totalScore = 0;
+        p.lastRoundScore = 0;
+      });
+      renderHostLobbyUi();
+      broadcastHostLobbyState();
+    });
+
     $("btnJoinSupabase").addEventListener("click", joinSupabaseMusicRoom);
     $("btnJoinLan").addEventListener("click", joinLanMusicRoom);
-    $("btnLeaveRoom").addEventListener("click", disconnectMusic);
-    $("btnRevealLeave").addEventListener("click", disconnectMusic);
+    $("btnLeaveRoom").addEventListener("click", () => disconnectMusic(false));
+    $("btnRevealLeave").addEventListener("click", () => disconnectMusic(false));
     $("btnSubmitFreeText").addEventListener("click", submitFreeTextGuess);
     $("btnVoteSkip").addEventListener("click", () => {
       if (state.hasVotedSkip) return;
       state.hasVotedSkip = true;
       $("btnVoteSkip").disabled = true;
-      sendMusicPacket("VOTE_SKIP", {
-        playerId: state.playerId,
-        roundIndex: state.currentRoundIndex,
-      });
+      if (hostState.role === "HOST" || hostState.role === "SOLO") {
+        handleHostVoteSkip(state.playerId);
+      } else {
+        sendMusicPacket("VOTE_SKIP", {
+          playerId: state.playerId,
+          roundIndex: state.currentRoundIndex,
+        });
+      }
     });
     $("btnSyncStores").addEventListener("click", () => syncSecondHandsFromSupabase(false));
 
@@ -1658,5 +2153,6 @@
   initPlatform();
   initTabs();
   bindEvents();
+  loadMusicLibrary();
   loadSecondHandData();
 })();
