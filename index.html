@@ -51,8 +51,8 @@
             <h2 class="card-title accent">Вгадай музику</h2>
             <p class="muted">Звук грає на телефоні Хоста. Підключайся за 4-символьним кодом кімнати або локальним LAN IP.</p>
 
-            <label class="field-label" for="playerNameInput">Твоє ім'я</label>
-            <input id="playerNameInput" class="input" type="text" placeholder="Гравець" maxlength="24" />
+            <label class="field-label" for="playerNameInput">Нік у Музиці (окремий, зберігається)</label>
+            <input id="playerNameInput" class="input" type="text" placeholder="Ігровий нік" maxlength="24" />
 
             <label class="field-label" for="roomCodeInput">Код кімнати (Supabase Realtime)</label>
             <div class="row">
@@ -142,27 +142,33 @@
 
       <!-- TAB 2: SECOND-HAND MAP -->
       <section id="viewSecondHand" class="tab-view">
-        <!-- Humana 35-day cycle banner -->
-        <div id="humanaBanner" class="card card-humana">
-          <div class="row-between">
-            <div>
-              <div id="humanaCycleMeta" class="label-small humana-text">HUMANA · День —/35</div>
-              <div id="humanaCyclePhase" class="title-md">Завантаження…</div>
-            </div>
-            <button id="btnUpdateHumana" class="btn btn-ghost btn-sm">Оновити</button>
-          </div>
+        <!-- Modern 2x2 Android-style Action Grid -->
+        <div class="tile-grid-2x2">
+          <button id="tileRestock" class="tile-btn">
+            <span class="tile-icon">📅</span>
+            <span class="tile-label">Завози</span>
+          </button>
+          <button id="tileLastDays" class="tile-btn">
+            <span class="tile-icon">🔥</span>
+            <span class="tile-label">Останні дні</span>
+          </button>
+          <button id="tileHumana" class="tile-btn">
+            <span class="tile-icon">🔵</span>
+            <span class="tile-label">HUMANA</span>
+          </button>
+          <button id="btnAddStore" class="tile-btn tile-accent">
+            <span class="tile-icon">＋</span>
+            <span class="tile-label">Додати</span>
+          </button>
         </div>
 
-        <!-- Filter Bar -->
-        <div class="chip-row">
-          <button id="chipOnlyHumana" class="chip">Тільки HUMANA</button>
-          <button id="chipOnlyOpen" class="chip">Зараз відчинено</button>
-          <button id="chipRestock1" class="chip" data-days="1">Завоз ≤1д</button>
-          <button id="chipRestock3" class="chip" data-days="3">Завоз ≤3д</button>
-          <button id="chipRestock7" class="chip" data-days="7">Завоз ≤7д</button>
-          <button id="btnToggleSatellite" class="chip chip-accent">Супутник</button>
-          <button id="btnToggleMapList" class="chip chip-accent">Список</button>
-          <button id="btnAddStore" class="chip chip-accent">+ Додати</button>
+        <!-- Compact Map Toolbar -->
+        <div class="map-toolbar">
+          <span id="storeCountBadge" class="badge badge-muted">0 точок</span>
+          <div class="map-toolbar-actions">
+            <button id="btnToggleSatellite" class="chip">🛰 Супутник</button>
+            <button id="btnToggleMapList" class="chip">☰ Список</button>
+          </div>
         </div>
 
         <!-- Map Container -->
@@ -174,16 +180,97 @@
         <div id="storeListContainer" class="stack-sm hidden"></div>
       </section>
 
-      <!-- TAB 3: NOTES -->
+      <!-- TAB 3: NOTES (List + Map Pins) -->
       <section id="viewNotes" class="tab-view">
         <div class="row-between">
           <h2 class="title-lg">Нотатки</h2>
-          <button id="btnAddNote" class="btn btn-primary btn-sm">+ Нова</button>
+          <div class="map-toolbar-actions">
+            <button id="btnNotesSatellite" class="chip hidden">🛰 Супутник</button>
+            <button id="btnToggleNotesMap" class="chip">🗺 Карта</button>
+            <button id="btnAddNote" class="btn btn-primary btn-sm">+ Нова</button>
+          </div>
+        </div>
+        <div id="notesPickBanner" class="toast hidden" style="margin:0;">Тапни по карті, щоб обрати точку для нотатки</div>
+        <div id="notesMapContainer" class="map-box hidden">
+          <div id="notesMap"></div>
         </div>
         <div id="notesListContainer" class="stack-sm"></div>
       </section>
 
-      <!-- TAB 4: INFO / SETTINGS -->
+      <!-- TAB 4: FUN & TOOLS (Wheel, Coin Flip, Imposter) -->
+      <section id="viewFun" class="tab-view">
+        <div class="sub-pill-row">
+          <button class="sub-pill active" data-fun="funWheelPanel">🎡 Колесо</button>
+          <button class="sub-pill" data-fun="funCoinPanel">🪙 Монетка</button>
+          <button class="sub-pill" data-fun="funImposterPanel">🕵️ Імпостер</button>
+        </div>
+
+        <!-- Wheel of Fortune -->
+        <div id="funWheelPanel" class="stack">
+          <div class="wheel-wrap">
+            <div class="wheel-pointer"></div>
+            <canvas id="wheelCanvas" width="320" height="320"></canvas>
+          </div>
+          <div id="wheelWinner" class="wheel-winner hidden"></div>
+          <button id="btnWheelSpin" class="btn btn-primary btn-lg">КРУТИТИ</button>
+          <div class="row">
+            <input id="wheelOptionInput" class="input" type="text" placeholder="Новий варіант…" maxlength="28" />
+            <button id="btnWheelAdd" class="btn btn-secondary" style="flex:0 0 auto;">＋</button>
+          </div>
+          <div id="wheelOptionsList" class="chip-row" style="flex-wrap:wrap;overflow:visible;"></div>
+        </div>
+
+        <!-- Coin Flip -->
+        <div id="funCoinPanel" class="stack hidden">
+          <div class="coin-stage">
+            <div id="webCoinDisc" class="coin-disc">ОРЕЛ</div>
+            <div id="webCoinResult" class="title-lg accent">ОРЕЛ</div>
+            <p id="webCoinStats" class="muted">Орел: 0 · Решка: 0</p>
+          </div>
+          <button id="btnWebCoinFlip" class="btn btn-primary btn-lg">КИНУТИ</button>
+        </div>
+
+        <!-- Imposter (Clash Royale) -->
+        <div id="funImposterPanel" class="stack hidden">
+          <div id="impSetupPanel" class="card stack-sm">
+            <h3 class="card-title accent">Імпостер · Clash Royale</h3>
+            <div class="row-between">
+              <span>Гравців</span>
+              <div class="map-toolbar-actions">
+                <button id="btnImpPlayersDec" class="btn btn-secondary btn-sm">−</button>
+                <strong id="impPlayersVal" style="min-width:26px;text-align:center;">4</strong>
+                <button id="btnImpPlayersInc" class="btn btn-secondary btn-sm">+</button>
+              </div>
+            </div>
+            <div class="row-between">
+              <span>Шпигунів</span>
+              <div class="map-toolbar-actions">
+                <button id="btnImpSpiesDec" class="btn btn-secondary btn-sm">−</button>
+                <strong id="impSpiesVal" style="min-width:26px;text-align:center;">1</strong>
+                <button id="btnImpSpiesInc" class="btn btn-secondary btn-sm">+</button>
+              </div>
+            </div>
+            <button id="btnImpStart" class="btn btn-primary btn-lg">ПОЧАТИ</button>
+          </div>
+
+          <div id="impPassPanel" class="card stack-sm hidden center">
+            <span id="impPlayerHeader" class="label-small">ГРАВЕЦЬ 1 / 4</span>
+            <div id="impRevealBox" class="imp-card">Натисни, щоб побачити роль</div>
+            <button id="btnImpReveal" class="btn btn-secondary btn-lg">ПОКАЗАТИ РОЛЬ</button>
+            <button id="btnImpNext" class="btn btn-primary btn-lg hidden">ДАЛІ →</button>
+          </div>
+
+          <div id="impActivePanel" class="card stack-sm hidden center">
+            <h3 class="title-lg accent">Обговорення!</h3>
+            <p class="muted">Називайте по колу підказки про картку та знайдіть шпигуна.</p>
+            <button id="btnImpShowAnswer" class="btn btn-secondary">Показати картку</button>
+            <div id="impAnswerBox" class="wheel-winner hidden"></div>
+            <button id="btnImpReset" class="btn btn-primary btn-lg">НОВА ГРА</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: INFO / SETTINGS -->
       <section id="viewSettings" class="tab-view">
         <div class="card stack-sm">
           <h2 class="card-title accent">Налаштування та статус</h2>
@@ -204,10 +291,11 @@
 
     <!-- Bottom Navigation -->
     <nav class="bottom-nav">
-      <button class="nav-btn active" data-tab="viewMusic">Музика</button>
-      <button id="navSecondHand" class="nav-btn hidden" data-tab="viewSecondHand">Сешки</button>
-      <button id="navNotes" class="nav-btn hidden" data-tab="viewNotes">Нотатки</button>
-      <button class="nav-btn" data-tab="viewSettings">Інфо</button>
+      <button class="nav-btn active" data-tab="viewMusic"><span>🎵</span><span>Музика</span></button>
+      <button class="nav-btn" data-tab="viewFun"><span>🎡</span><span>Ще</span></button>
+      <button id="navSecondHand" class="nav-btn hidden" data-tab="viewSecondHand"><span>🗺️</span><span>Сешки</span></button>
+      <button id="navNotes" class="nav-btn hidden" data-tab="viewNotes"><span>📝</span><span>Нотатки</span></button>
+      <button class="nav-btn" data-tab="viewSettings"><span>ℹ️</span><span>Інфо</span></button>
     </nav>
   </div>
 
@@ -226,6 +314,8 @@
       <h3 class="title-lg accent">Нова нотатка</h3>
       <input id="noteTitleInput" class="input" type="text" placeholder="Назва" />
       <textarea id="noteBodyInput" class="input" rows="3" placeholder="Нотатка"></textarea>
+      <button id="btnPickNotePin" class="btn btn-secondary">📍 Поставити точку на карті</button>
+      <div id="noteCoordsLabel" class="label-small hidden"></div>
       <select id="noteGroupSelect" class="input">
         <option value="Усім">Усім</option>
         <option value="Свої">Свої</option>
@@ -234,6 +324,23 @@
       <div class="row">
         <button id="btnNoteCancel" class="btn btn-ghost">Скасувати</button>
         <button id="btnNoteSave" class="btn btn-primary">Зберегти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Note Detail Modal -->
+  <div id="noteDetailModal" class="modal hidden">
+    <div class="modal-card stack-sm">
+      <div class="row-between">
+        <h3 id="noteDetailTitle" class="title-lg accent">—</h3>
+        <span id="noteDetailGroup" class="badge badge-muted">Усім</span>
+      </div>
+      <div id="noteDetailAuthor" class="author-tag"></div>
+      <p id="noteDetailBody" style="margin:0;"></p>
+      <p id="noteDetailCoords" class="muted hidden"></p>
+      <div class="row">
+        <button id="btnNoteDetailDelete" class="btn btn-danger-outline">🗑 Видалити</button>
+        <button id="btnNoteDetailClose" class="btn btn-ghost">Закрити</button>
       </div>
     </div>
   </div>
@@ -249,18 +356,17 @@
         <span id="detailChainBadge" class="badge">—</span>
       </div>
       <div id="detailOpenBadge" class="status-pill">—</div>
-      <div class="stat-row"><span>Останній завоз</span><strong id="detailRestock">—</strong></div>
-      <div id="detailPromoRow" class="stat-row hidden"><span>Акція</span><strong id="detailPromo" class="accent">—</strong></div>
+      <div class="stat-row"><span>Завоз</span><strong id="detailRestock">—</strong></div>
+      <div class="stat-row"><span>Цикл</span><strong id="detailCycle">—</strong></div>
       <p id="detailNotes" class="muted"></p>
       <div id="detailSchedule" class="schedule-box"></div>
 
-      <input id="quickPromoInput" class="input" type="text" placeholder="Швидка акція (напр. Все по 26 грн)" />
       <div class="row">
-        <button id="btnQuickRestockToday" class="btn btn-secondary">Завоз сьогодні</button>
-        <button id="btnQuickSavePromo" class="btn btn-primary">Оновити акцію</button>
+        <button id="btnQuickRestockToday" class="btn btn-primary">Завоз сьогодні</button>
+        <button id="btnDetailEdit" class="btn btn-secondary">✏️ Редагувати</button>
       </div>
       <div class="row">
-        <button id="btnDetailEdit" class="btn btn-ghost">Редагувати</button>
+        <button id="btnDetailDelete" class="btn btn-danger-outline">🗑 Видалити</button>
         <button id="btnDetailClose" class="btn btn-ghost">Закрити</button>
       </div>
     </div>
@@ -283,32 +389,15 @@
         <input id="edRestock" class="input" type="date" />
         <input id="edCycle" class="input" type="number" min="1" max="90" value="7" placeholder="Цикл" />
       </div>
-      <input id="edPromo" class="input" type="text" placeholder="Актуальна акція (опціонально)" />
+      <textarea id="edNotes" class="input" rows="2" placeholder="Нотатки…"></textarea>
       <div class="row-between">
         <span class="label-small">Графік (Пн–Нд)</span>
         <button id="btnCopyMonFri" class="btn btn-ghost btn-sm">Пн→Пт</button>
       </div>
       <div id="edScheduleFields" class="schedule-grid"></div>
-      <textarea id="edNotes" class="input" rows="2" placeholder="Нотатки (поверхи, вінтаж...)"></textarea>
       <div class="row">
         <button id="btnEditorCancel" class="btn btn-ghost">Скасувати</button>
         <button id="btnEditorSave" class="btn btn-primary">Зберегти</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Humana Global Cycle Modal -->
-  <div id="humanaModal" class="modal hidden">
-    <div class="modal-card stack-sm">
-      <h3 class="title-lg humana-text">Оновити цикл HUMANA (35 днів)</h3>
-      <p class="muted">Вкажи дату останнього централізованого завозу нової колекції.</p>
-      <label class="field-label" for="humanaStartInput">Дата старту циклу</label>
-      <input id="humanaStartInput" class="input" type="date" />
-      <label class="field-label" for="humanaFinalPriceInput">Ціна в фінальний 35-й день (грн)</label>
-      <input id="humanaFinalPriceInput" class="input" type="number" value="26" min="1" />
-      <div class="row">
-        <button id="btnHumanaCancel" class="btn btn-ghost">Скасувати</button>
-        <button id="btnHumanaSave" class="btn btn-primary">Оновити</button>
       </div>
     </div>
   </div>

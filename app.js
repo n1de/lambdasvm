@@ -46,10 +46,19 @@
   const state = {
     playerId: storedId,
     playerName: localStorage.getItem("lsvm_nickname") || "",
+    musicNick: localStorage.getItem("lsvm_music_nick") || localStorage.getItem("lsvm_nickname") || "Гравець",
     canSecondHand: localStorage.getItem("lsvm_can_sh") === "1",
     canNotes: localStorage.getItem("lsvm_can_notes") === "1",
     groups: JSON.parse(localStorage.getItem("lsvm_groups") || '["Усім"]'),
     isSatellite: false,
+    notesMapMode: false,
+    notesSatellite: false,
+    pickingNotePin: false,
+    draftNoteLat: null,
+    draftNoteLng: null,
+    selectedNoteId: null,
+    notesMap: null,
+    notesMapReady: false,
     sharedNotes: [],
     transport: null, // "supabase" | "lan"
     realtimeChannel: null,
@@ -236,7 +245,7 @@
       $("settingsEnvMode").textContent = "Safari / Web PWA";
     }
 
-    $("playerNameInput").value = state.playerName || "Гравець";
+    $("playerNameInput").value = state.musicNick || state.playerName || "Гравець";
     $("settingsSupabaseStatus").textContent = HAS_SUPABASE ? "Підключено" : "Не налаштовано (config.js)";
     $("connBadge").textContent = HAS_SUPABASE ? "Supabase OK" : "Офлайн";
     $("connBadge").className = HAS_SUPABASE ? "badge badge-ok" : "badge badge-muted";
@@ -340,20 +349,117 @@
     box.innerHTML = "";
     if (!state.sharedNotes.length) {
       box.innerHTML = `<p class="muted">Поки немає нотаток</p>`;
-      return;
+    } else {
+      state.sharedNotes.forEach((n) => {
+        const card = document.createElement("div");
+        card.className = "store-card";
+        const hasLoc = n.latitude != null && n.longitude != null;
+        const author = n.created_by ? `від ${escapeHtml(n.created_by)}` : "";
+        card.innerHTML = `
+          <div class="row-between">
+            <strong class="title-md">${hasLoc ? "📍 " : ""}${escapeHtml(n.title)}</strong>
+            <span class="badge badge-muted">${escapeHtml(n.visibility_group || "Усім")}</span>
+          </div>
+          ${n.body ? `<p class="muted">${escapeHtml(n.body)}</p>` : ""}
+          ${author ? `<span class="author-tag">${author}</span>` : ""}
+        `;
+        card.addEventListener("click", () => openNoteDetail(n));
+        box.appendChild(card);
+      });
     }
-    state.sharedNotes.forEach((n) => {
-      const card = document.createElement("div");
-      card.className = "store-card";
-      card.innerHTML = `
-        <div class="row-between">
-          <strong class="title-md">${escapeHtml(n.title)}</strong>
-          <span class="badge badge-muted">${escapeHtml(n.visibility_group || "Усім")}</span>
-        </div>
-        ${n.body ? `<p class="muted">${escapeHtml(n.body)}</p>` : ""}
-      `;
-      box.appendChild(card);
+    if (state.notesMap && state.notesMapReady) {
+      const src = state.notesMap.getSource("notes-pins");
+      if (src) src.setData(buildNotesGeoJson());
+    }
+  }
+
+  function buildNotesGeoJson() {
+    return {
+      type: "FeatureCollection",
+      features: state.sharedNotes
+        .filter((n) => n.latitude != null && n.longitude != null)
+        .map((n) => ({
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [Number(n.longitude), Number(n.latitude)] },
+          properties: { id: n.id, title: n.title },
+        })),
+    };
+  }
+
+  function addNotesPinLayer(map) {
+    if (!map.getSource("notes-pins")) {
+      map.addSource("notes-pins", { type: "geojson", data: buildNotesGeoJson() });
+    }
+    if (!map.getLayer("notes-pins-layer")) {
+      map.addLayer({
+        id: "notes-pins-layer",
+        type: "circle",
+        source: "notes-pins",
+        paint: {
+          "circle-radius": 9,
+          "circle-color": "#D65A62",
+          "circle-stroke-color": "#FFFFFF",
+          "circle-stroke-width": 2.5,
+        },
+      });
+    }
+  }
+
+  function currentNotesMapStyle() {
+    if (state.notesSatellite) return ESRI_SAT_STYLE;
+    return isCurrentThemeDark()
+      ? "https://tiles.openfreemap.org/styles/dark"
+      : "https://tiles.openfreemap.org/styles/positron";
+  }
+
+  function ensureNotesMapInitialized() {
+    if (state.notesMap || typeof window.maplibregl === "undefined") return;
+    const map = new window.maplibregl.Map({
+      container: "notesMap",
+      center: [24.0297, 49.8397],
+      zoom: 12.2,
+      style: currentNotesMapStyle(),
     });
+    map.on("style.load", () => {
+      state.notesMapReady = true;
+      addNotesPinLayer(map);
+    });
+    map.on("load", () => {
+      state.notesMapReady = true;
+      addNotesPinLayer(map);
+      map.on("click", "notes-pins-layer", (e) => {
+        if (state.pickingNotePin) return;
+        const feat = e.features && e.features[0];
+        if (!feat) return;
+        const found = state.sharedNotes.find((n) => n.id === feat.properties.id);
+        if (found) openNoteDetail(found);
+      });
+      map.on("click", (e) => {
+        if (!state.pickingNotePin) return;
+        state.draftNoteLat = e.lngLat.lat;
+        state.draftNoteLng = e.lngLat.lng;
+        state.pickingNotePin = false;
+        $("notesPickBanner").classList.add("hidden");
+        $("noteCoordsLabel").textContent = `📍 ${state.draftNoteLat.toFixed(5)}, ${state.draftNoteLng.toFixed(5)}`;
+        $("noteCoordsLabel").classList.remove("hidden");
+        $("noteEditorModal").classList.remove("hidden");
+      });
+    });
+    state.notesMap = map;
+  }
+
+  function openNoteDetail(note) {
+    state.selectedNoteId = note.id;
+    $("noteDetailTitle").textContent = note.title;
+    $("noteDetailGroup").textContent = note.visibility_group || "Усім";
+    $("noteDetailAuthor").textContent = note.created_by ? `Автор: ${note.created_by}` : "";
+    $("noteDetailBody").textContent = note.body || "";
+    const hasLoc = note.latitude != null && note.longitude != null;
+    $("noteDetailCoords").classList.toggle("hidden", !hasLoc);
+    if (hasLoc) {
+      $("noteDetailCoords").textContent = `📍 ${Number(note.latitude).toFixed(5)}, ${Number(note.longitude).toFixed(5)}`;
+    }
+    $("noteDetailModal").classList.remove("hidden");
   }
 
   // --- Navigation ---
@@ -366,6 +472,11 @@
         if (target === "viewSecondHand") {
           ensureMapInitialized();
           setTimeout(() => state.map && state.map.resize(), 120);
+        } else if (target === "viewNotes" && state.notesMapMode) {
+          ensureNotesMapInitialized();
+          setTimeout(() => state.notesMap && state.notesMap.resize(), 120);
+        } else if (target === "viewFun") {
+          drawWebWheel();
         }
       });
     });
@@ -418,7 +529,8 @@
       showToast("Введіть 4-символьний код кімнати");
       return;
     }
-    state.playerName = $("playerNameInput").value.trim() || "iPhone Гравець";
+    state.musicNick = $("playerNameInput").value.trim() || state.musicNick || "iPhone Гравець";
+    localStorage.setItem("lsvm_music_nick", state.musicNick);
 
     await disconnectMusic();
     state.roomCode = code;
@@ -442,7 +554,7 @@
         showMusicPanel("musicLobbyPanel");
         sendMusicPacket("PLAYER_JOIN", {
           playerId: state.playerId,
-          playerName: state.playerName,
+          playerName: state.musicNick,
         });
         showToast(`Підключено до кімнати ${code}`);
       }
@@ -457,7 +569,8 @@
       showToast("Введіть IP-адресу хоста (напр. 192.168.43.1:8765)");
       return;
     }
-    state.playerName = $("playerNameInput").value.trim() || "iPhone Гравець";
+    state.musicNick = $("playerNameInput").value.trim() || state.musicNick || "iPhone Гравець";
+    localStorage.setItem("lsvm_music_nick", state.musicNick);
     const target = rawAddr.includes(":") ? rawAddr : `${rawAddr}:8765`;
 
     await disconnectMusic();
@@ -470,7 +583,7 @@
       showMusicPanel("musicLobbyPanel");
       sendMusicPacket("PLAYER_JOIN", {
         playerId: state.playerId,
-        playerName: state.playerName,
+        playerName: state.musicNick,
       });
       showToast(`Підключено до LAN ${target}`);
     };
@@ -719,30 +832,49 @@
     }
   }
 
+  function isCurrentThemeDark() {
+    if (webThemeMode === "dark") return true;
+    if (webThemeMode === "light") return false;
+    const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+    const m = /hsl\([^,]+,\s*[^,]+,\s*(\d+)%/i.exec(bg);
+    return m ? Number(m[1]) < 40 : false;
+  }
+
+  function currentMapStyle() {
+    if (state.isSatellite) return ESRI_SAT_STYLE;
+    return isCurrentThemeDark()
+      ? "https://tiles.openfreemap.org/styles/dark"
+      : "https://tiles.openfreemap.org/styles/positron";
+  }
+
   function getFilteredStores() {
     const today = todayKyivIso();
     return state.stores
-      .map((s) => ({
-        ...s,
-        openStatus: evaluateStoreOpen(s.schedule_json),
-        daysSinceRestock: Math.max(0, daysBetweenIso(s.last_restock_date, today)),
-      }))
+      .map((s) => {
+        const cycleDays = Math.max(1, Number(s.cycle_days) || 7);
+        const daysSince = Math.max(0, daysBetweenIso(s.last_restock_date, today));
+        const dayInCycle = daysSince % cycleDays;
+        return {
+          ...s,
+          openStatus: evaluateStoreOpen(s.schedule_json),
+          daysSinceRestock: daysSince,
+          isRestockSoon: dayInCycle <= 1 || dayInCycle >= cycleDays - 1,
+          isLastDays: dayInCycle >= cycleDays - 2,
+        };
+      })
       .filter((s) => {
         if (state.onlyHumana && s.chain_type !== "HUMANA") return false;
-        if (state.onlyOpen && s.openStatus.state === "CLOSED") return false;
-        if (state.restockWithinDays !== null && s.daysSinceRestock > state.restockWithinDays) return false;
+        if (state.filterRestock && !s.isRestockSoon) return false;
+        if (state.filterLastDays && !s.isLastDays) return false;
         return true;
       })
       .sort((a, b) => a.daysSinceRestock - b.daysSinceRestock || a.name.localeCompare(b.name));
   }
 
   function renderSecondHandUi() {
-    // Humana banner
-    const cycle = calculateHumanaCycle();
-    $("humanaCycleMeta").textContent = `HUMANA · День ${cycle.dayNumber}/${cycle.len} · До завозу ${cycle.daysUntilNext} дн.`;
-    $("humanaCyclePhase").textContent = cycle.phaseLabel;
-
     const filtered = getFilteredStores();
+    const badge = $("storeCountBadge");
+    if (badge) badge.textContent = `${filtered.length} точок`;
 
     // Update map GeoJSON if ready
     if (state.map && state.mapReady) {
@@ -763,7 +895,6 @@
           : store.openStatus.state === "CLOSING_SOON"
           ? "var(--warning)"
           : "var(--danger)";
-      const promoLine = store.manual_promo_override || "";
 
       card.innerHTML = `
         <div class="row-between">
@@ -773,9 +904,8 @@
         ${store.address ? `<p class="muted">${escapeHtml(store.address)}</p>` : ""}
         <div class="row-between" style="font-size:12px;">
           <strong style="color:${statusClass}">${escapeHtml(store.openStatus.badgeText)}</strong>
-          <span class="muted">Завоз: ${store.daysSinceRestock} дн. тому</span>
+          <span class="muted">Завоз: ${store.daysSinceRestock} дн.</span>
         </div>
-        ${promoLine ? `<div style="font-size:13px;color:var(--accent)">${escapeHtml(promoLine)}</div>` : ""}
       `;
       card.addEventListener("click", () => openStoreDetail(store));
       listEl.appendChild(card);
@@ -840,7 +970,7 @@
       container: "secondHandMap",
       center: [24.0297, 49.8397],
       zoom: 12.2,
-      style: state.isSatellite ? ESRI_SAT_STYLE : "https://tiles.openfreemap.org/styles/dark",
+      style: currentMapStyle(),
     });
 
     map.on("style.load", () => {
@@ -888,13 +1018,9 @@
         ? "status-soon"
         : "status-closed");
 
-    $("detailRestock").textContent = `${store.last_restock_date} (${store.daysSinceRestock} дн. тому)`;
-
-    const promo = store.manual_promo_override || "";
-    $("detailPromoRow").classList.toggle("hidden", !promo);
-    $("detailPromo").textContent = promo;
+    $("detailRestock").textContent = `${store.last_restock_date} (${store.daysSinceRestock} дн.)`;
+    $("detailCycle").textContent = `${store.cycle_days || 7} дн.`;
     $("detailNotes").textContent = store.notes || "";
-    $("quickPromoInput").value = store.manual_promo_override || "";
 
     const schedBox = $("detailSchedule");
     schedBox.innerHTML = "";
@@ -922,7 +1048,6 @@
     $("edAddress").value = store ? store.address || "" : "";
     $("edRestock").value = store ? store.last_restock_date : todayKyivIso();
     $("edCycle").value = store ? store.cycle_days : 7;
-    $("edPromo").value = store ? store.manual_promo_override || "" : "";
     $("edNotes").value = store ? store.notes || "" : "";
 
     const sched = (store && store.schedule_json) || DEFAULT_SCHEDULE;
@@ -959,8 +1084,6 @@
       longitude: state.editorLng,
       last_restock_date: $("edRestock").value || todayKyivIso(),
       cycle_days: Number($("edCycle").value) || 7,
-      manual_promo_override: $("edPromo").value.trim() || null,
-      manual_promo_updated_at: $("edPromo").value.trim() ? new Date().toISOString() : null,
       schedule_json: schedule,
       notes: $("edNotes").value.trim() || null,
       created_by: state.playerName,
@@ -982,13 +1105,23 @@
     }
   }
 
-  async function quickUpdateStore(promoText, newRestockIso) {
+  async function deleteSelectedStore() {
+    const id = state.selectedStoreId;
+    if (!id) return;
+    state.stores = state.stores.filter((s) => s.id !== id);
+    $("storeDetailModal").classList.add("hidden");
+    renderSecondHandUi();
+    if (supabaseClient) {
+      await supabaseClient.from("second_hand_stores").delete().eq("id", id);
+    }
+    showToast("Точку видалено");
+  }
+
+  async function quickUpdateStore(newRestockIso) {
     const store = state.stores.find((s) => s.id === state.selectedStoreId);
     if (!store) return;
     const updated = {
       ...store,
-      manual_promo_override: promoText.trim() || null,
-      manual_promo_updated_at: promoText.trim() ? new Date().toISOString() : null,
       last_restock_date: newRestockIso || store.last_restock_date,
     };
     const idx = state.stores.findIndex((s) => s.id === store.id);
@@ -1000,24 +1133,6 @@
       await supabaseClient.from("second_hand_stores").upsert(updated);
     }
     showToast("Оновлено для всіх друзів");
-  }
-
-  async function saveHumanaCycleUpdate() {
-    const startIso = $("humanaStartInput").value || todayKyivIso();
-    const finalPrice = Number($("humanaFinalPriceInput").value) || 26;
-    state.humanaCycle = {
-      id: 1,
-      current_cycle_start: startIso,
-      cycle_length_days: 35,
-      final_sale_price_uah: finalPrice,
-    };
-    $("humanaModal").classList.add("hidden");
-    renderSecondHandUi();
-
-    if (supabaseClient) {
-      await supabaseClient.from("humana_global_cycle").upsert(state.humanaCycle);
-    }
-    showToast("Цикл HUMANA оновлено");
   }
 
   function escapeHtml(str) {
@@ -1046,33 +1161,28 @@
     });
     $("btnSyncStores").addEventListener("click", () => syncSecondHandsFromSupabase(false));
 
-    // Second-Hand filters
-    $("chipOnlyHumana").addEventListener("click", (e) => {
+    // Second-Hand 2x2 tile filters
+    $("tileRestock").addEventListener("click", (e) => {
+      state.filterRestock = !state.filterRestock;
+      e.currentTarget.classList.toggle("active", state.filterRestock);
+      renderSecondHandUi();
+    });
+    $("tileLastDays").addEventListener("click", (e) => {
+      state.filterLastDays = !state.filterLastDays;
+      e.currentTarget.classList.toggle("active", state.filterLastDays);
+      renderSecondHandUi();
+    });
+    $("tileHumana").addEventListener("click", (e) => {
       state.onlyHumana = !state.onlyHumana;
       e.currentTarget.classList.toggle("active", state.onlyHumana);
       renderSecondHandUi();
-    });
-    $("chipOnlyOpen").addEventListener("click", (e) => {
-      state.onlyOpen = !state.onlyOpen;
-      e.currentTarget.classList.toggle("active", state.onlyOpen);
-      renderSecondHandUi();
-    });
-    ["chipRestock1", "chipRestock3", "chipRestock7"].forEach((id) => {
-      $(id).addEventListener("click", (e) => {
-        const days = Number(e.currentTarget.dataset.days);
-        state.restockWithinDays = state.restockWithinDays === days ? null : days;
-        ["chipRestock1", "chipRestock3", "chipRestock7"].forEach((cid) => {
-          $(cid).classList.toggle("active", state.restockWithinDays === Number($(cid).dataset.days));
-        });
-        renderSecondHandUi();
-      });
     });
 
     $("btnToggleSatellite").addEventListener("click", (e) => {
       state.isSatellite = !state.isSatellite;
       e.currentTarget.classList.toggle("active", state.isSatellite);
       if (state.map) {
-        state.map.setStyle(state.isSatellite ? ESRI_SAT_STYLE : "https://tiles.openfreemap.org/styles/dark");
+        state.map.setStyle(currentMapStyle());
       }
     });
 
@@ -1081,15 +1191,59 @@
       if (n.length < 2) return;
       state.playerName = n;
       localStorage.setItem("lsvm_nickname", n);
-      $("playerNameInput").value = n;
+      if (!localStorage.getItem("lsvm_music_nick")) {
+        state.musicNick = n;
+        localStorage.setItem("lsvm_music_nick", n);
+        $("playerNameInput").value = n;
+      }
       $("nickModal").classList.add("hidden");
       await syncWebUserProfile();
+    });
+
+    $("playerNameInput").addEventListener("change", (e) => {
+      const val = e.target.value.trim();
+      if (val) {
+        state.musicNick = val;
+        localStorage.setItem("lsvm_music_nick", val);
+      }
+    });
+
+    $("btnToggleNotesMap").addEventListener("click", () => {
+      state.notesMapMode = !state.notesMapMode;
+      $("btnToggleNotesMap").textContent = state.notesMapMode ? "☰ Список" : "🗺 Карта";
+      $("btnNotesSatellite").classList.toggle("hidden", !state.notesMapMode);
+      $("notesMapContainer").classList.toggle("hidden", !state.notesMapMode);
+      $("notesListContainer").classList.toggle("hidden", state.notesMapMode);
+      if (state.notesMapMode) {
+        ensureNotesMapInitialized();
+        setTimeout(() => state.notesMap && state.notesMap.resize(), 100);
+      }
+    });
+    $("btnNotesSatellite").addEventListener("click", (e) => {
+      state.notesSatellite = !state.notesSatellite;
+      e.currentTarget.classList.toggle("active", state.notesSatellite);
+      if (state.notesMap) state.notesMap.setStyle(currentNotesMapStyle());
     });
 
     $("btnAddNote").addEventListener("click", () => {
       $("noteTitleInput").value = "";
       $("noteBodyInput").value = "";
+      state.draftNoteLat = null;
+      state.draftNoteLng = null;
+      $("noteCoordsLabel").classList.add("hidden");
       $("noteEditorModal").classList.remove("hidden");
+    });
+    $("btnPickNotePin").addEventListener("click", () => {
+      $("noteEditorModal").classList.add("hidden");
+      state.notesMapMode = true;
+      state.pickingNotePin = true;
+      $("btnToggleNotesMap").textContent = "☰ Список";
+      $("btnNotesSatellite").classList.remove("hidden");
+      $("notesMapContainer").classList.remove("hidden");
+      $("notesListContainer").classList.add("hidden");
+      $("notesPickBanner").classList.remove("hidden");
+      ensureNotesMapInitialized();
+      setTimeout(() => state.notesMap && state.notesMap.resize(), 100);
     });
     $("btnNoteCancel").addEventListener("click", () => $("noteEditorModal").classList.add("hidden"));
     $("btnNoteSave").addEventListener("click", async () => {
@@ -1099,13 +1253,25 @@
         id: crypto.randomUUID(),
         title,
         body: $("noteBodyInput").value.trim(),
-        visibility_group: $("noteGroupSelect").value || "Усім",
+        latitude: state.draftNoteLat,
+        longitude: state.draftNoteLng,
+        visibility_group: state.canPickNoteGroup ? ($("noteGroupSelect").value || "Усім") : "Усім",
         created_by: state.playerName || "iPhone",
       };
       $("noteEditorModal").classList.add("hidden");
       await supabaseClient.from("shared_notes").upsert(item);
       await loadSharedNotes();
       showToast("Нотатку збережено");
+    });
+    $("btnNoteDetailClose").addEventListener("click", () => $("noteDetailModal").classList.add("hidden"));
+    $("btnNoteDetailDelete").addEventListener("click", async () => {
+      const id = state.selectedNoteId;
+      if (!id) return;
+      $("noteDetailModal").classList.add("hidden");
+      state.sharedNotes = state.sharedNotes.filter((n) => n.id !== id);
+      renderSharedNotes();
+      if (supabaseClient) await supabaseClient.from("shared_notes").delete().eq("id", id);
+      showToast("Нотатку видалено");
     });
 
     $("btnToggleMapList").addEventListener("click", () => {
@@ -1125,12 +1291,10 @@
       const store = state.stores.find((s) => s.id === state.selectedStoreId);
       if (store) openStoreEditor(store);
     });
-    $("btnQuickSavePromo").addEventListener("click", () => {
-      quickUpdateStore($("quickPromoInput").value, null);
-    });
     $("btnQuickRestockToday").addEventListener("click", () => {
-      quickUpdateStore($("quickPromoInput").value, todayKyivIso());
+      quickUpdateStore(todayKyivIso());
     });
+    $("btnDetailDelete").addEventListener("click", deleteSelectedStore);
 
     $("btnCopyMonFri").addEventListener("click", () => {
       const monVal = $("edSched_mon").value;
@@ -1140,14 +1304,6 @@
     });
     $("btnEditorCancel").addEventListener("click", () => $("storeEditorModal").classList.add("hidden"));
     $("btnEditorSave").addEventListener("click", saveStoreFromEditor);
-
-    $("btnUpdateHumana").addEventListener("click", () => {
-      $("humanaStartInput").value = state.humanaCycle.current_cycle_start || todayKyivIso();
-      $("humanaFinalPriceInput").value = state.humanaCycle.final_sale_price_uah || 26;
-      $("humanaModal").classList.remove("hidden");
-    });
-    $("btnHumanaCancel").addEventListener("click", () => $("humanaModal").classList.add("hidden"));
-    $("btnHumanaSave").addEventListener("click", saveHumanaCycleUpdate);
   }
 
   // ---------- Themes & Animated Splash ----------
@@ -1212,6 +1368,264 @@
     if (btnReroll) {
       btnReroll.classList.toggle("hidden", webThemeMode !== "random");
     }
+    if (state.map) {
+      state.map.setStyle(currentMapStyle());
+    }
+    if (state.notesMap) {
+      state.notesMap.setStyle(currentNotesMapStyle());
+    }
+    drawWebWheel();
+  }
+
+  // ---------- Fun & Tools: Wheel of Fortune, Coin Flip, Imposter ----------
+  const DEFAULT_WEB_WHEEL = ["Піца", "Шаурма", "Суші", "Бургери", "Кава", "Сешки"];
+  let wheelItems = (() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("lsvm_wheel_items") || "null");
+      if (Array.isArray(saved) && saved.length >= 2) return saved;
+    } catch (_) {}
+    return [...DEFAULT_WEB_WHEEL];
+  })();
+  let wheelAngle = 0;
+  let wheelSpinning = false;
+
+  function saveWheelItems() {
+    localStorage.setItem("lsvm_wheel_items", JSON.stringify(wheelItems));
+  }
+
+  function renderWheelOptions() {
+    const box = $("wheelOptionsList");
+    if (!box) return;
+    box.innerHTML = "";
+    wheelItems.forEach((opt, idx) => {
+      const chip = document.createElement("button");
+      chip.className = "chip";
+      chip.textContent = wheelItems.length > 2 ? `${opt} ×` : opt;
+      chip.addEventListener("click", () => {
+        if (wheelSpinning || wheelItems.length <= 2) return;
+        wheelItems.splice(idx, 1);
+        saveWheelItems();
+        renderWheelOptions();
+        drawWebWheel();
+      });
+      box.appendChild(chip);
+    });
+  }
+
+  function drawWebWheel() {
+    const canvas = $("wheelCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const size = canvas.width;
+    const cx = size / 2;
+    const cy = size / 2;
+    const r = size / 2 - 8;
+    const style = getComputedStyle(document.documentElement);
+    const accent = style.getPropertyValue("--accent").trim() || "#D65A62";
+    const surface = style.getPropertyValue("--surface").trim() || "#FFFFFF";
+    const colors = [accent, "#3B82F6", "#2ED573", "#FFB020", "#9B5DE5", "#00BBF9", "#F15BB5", "#00F5D4"];
+
+    ctx.clearRect(0, 0, size, size);
+    const n = wheelItems.length;
+    const sweep = (Math.PI * 2) / n;
+
+    for (let i = 0; i < n; i++) {
+      const start = wheelAngle + i * sweep;
+      const end = start + sweep;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, start, end);
+      ctx.closePath();
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.fill();
+      ctx.strokeStyle = surface;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(start + sweep / 2);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `700 ${n > 8 ? 13 : 15}px -apple-system, sans-serif`;
+      const label = wheelItems[i].length > 11 ? wheelItems[i].slice(0, 10) + "…" : wheelItems[i];
+      ctx.fillText(label, r * 0.62, 0);
+      ctx.restore();
+    }
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+    ctx.fillStyle = surface;
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = accent;
+    ctx.stroke();
+
+    ctx.fillStyle = accent;
+    ctx.font = "900 18px -apple-system, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("Λ", cx, cy + 1);
+  }
+
+  function spinWebWheel() {
+    if (wheelSpinning || wheelItems.length < 2) return;
+    wheelSpinning = true;
+    $("wheelWinner").classList.add("hidden");
+    const startAngle = wheelAngle;
+    const totalDelta = (5 + Math.random() * 4) * Math.PI * 2 + Math.random() * Math.PI * 2;
+    const duration = 3500;
+    const startTime = performance.now();
+
+    function frame(now) {
+      const t = Math.min(1, (now - startTime) / duration);
+      const ease = 1 - Math.pow(1 - t, 3.6);
+      wheelAngle = startAngle + totalDelta * ease;
+      drawWebWheel();
+      if (t < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        const norm = ((wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const pointer = ((Math.PI * 1.5 - norm) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const idx = Math.floor(pointer / ((Math.PI * 2) / wheelItems.length)) % wheelItems.length;
+        $("wheelWinner").textContent = wheelItems[idx];
+        $("wheelWinner").classList.remove("hidden");
+        wheelSpinning = false;
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  const CLASH_CARDS = [
+    "Mega Knight", "P.E.K.K.A", "Hog Rider", "Balloon", "Miner", "Princess", "The Log",
+    "Electro Wizard", "Lumberjack", "Sparky", "Graveyard", "Lava Hound", "Inferno Dragon",
+    "Bandit", "Night Witch", "Magic Archer", "Royal Ghost", "Ram Rider", "Mother Witch",
+    "Archer Queen", "Golden Knight", "Skeleton King", "Mighty Miner", "Monk", "Little Prince",
+    "Goblin Barrel", "Prince", "Dark Prince", "Giant Skeleton", "Golem", "Electro Giant",
+    "Royal Giant", "Elite Barbarians", "Valkyrie", "Musketeer", "Mini P.E.K.K.A", "Witch",
+    "Wizard", "Baby Dragon", "Executioner", "Bowler", "X-Bow", "Mortar", "Sparky",
+    "Firecracker", "Dart Goblin", "Wall Breakers", "Ice Wizard", "Phoenix", "Tornado",
+  ];
+  let impPlayers = 4;
+  let impSpies = 1;
+  let impRoles = [];
+  let impSecretCard = "";
+  let impTurn = 0;
+
+  let coinHeads = 0;
+  let coinTails = 0;
+  let coinBusy = false;
+
+  function initFunAndTools() {
+    document.querySelectorAll(".sub-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.fun;
+        document.querySelectorAll(".sub-pill").forEach((b) => b.classList.toggle("active", b === btn));
+        ["funWheelPanel", "funCoinPanel", "funImposterPanel"].forEach((id) => {
+          $(id).classList.toggle("hidden", id !== target);
+        });
+        if (target === "funWheelPanel") drawWebWheel();
+      });
+    });
+
+    renderWheelOptions();
+    drawWebWheel();
+    $("btnWheelSpin").addEventListener("click", spinWebWheel);
+    $("wheelCanvas").addEventListener("click", spinWebWheel);
+    $("btnWheelAdd").addEventListener("click", () => {
+      const val = $("wheelOptionInput").value.trim();
+      if (!val || wheelItems.length >= 16) return;
+      wheelItems.push(val);
+      $("wheelOptionInput").value = "";
+      saveWheelItems();
+      renderWheelOptions();
+      drawWebWheel();
+    });
+
+    $("btnWebCoinFlip").addEventListener("click", () => {
+      if (coinBusy) return;
+      coinBusy = true;
+      const disc = $("webCoinDisc");
+      disc.classList.remove("flipping");
+      void disc.offsetWidth;
+      disc.classList.add("flipping");
+      $("webCoinResult").textContent = "…";
+      setTimeout(() => {
+        const isHeads = Math.random() < 0.5;
+        if (isHeads) coinHeads++;
+        else coinTails++;
+        const label = isHeads ? "ОРЕЛ" : "РЕШКА";
+        disc.textContent = label;
+        $("webCoinResult").textContent = label;
+        $("webCoinStats").textContent = `Орел: ${coinHeads} · Решка: ${coinTails}`;
+        disc.classList.remove("flipping");
+        coinBusy = false;
+      }, 900);
+    });
+
+    const syncImpCounts = () => {
+      $("impPlayersVal").textContent = String(impPlayers);
+      $("impSpiesVal").textContent = String(impSpies);
+    };
+    $("btnImpPlayersDec").addEventListener("click", () => {
+      impPlayers = Math.max(3, impPlayers - 1);
+      impSpies = Math.min(impSpies, Math.max(1, impPlayers - 2));
+      syncImpCounts();
+    });
+    $("btnImpPlayersInc").addEventListener("click", () => {
+      impPlayers = Math.min(12, impPlayers + 1);
+      syncImpCounts();
+    });
+    $("btnImpSpiesDec").addEventListener("click", () => {
+      impSpies = Math.max(1, impSpies - 1);
+      syncImpCounts();
+    });
+    $("btnImpSpiesInc").addEventListener("click", () => {
+      impSpies = Math.min(Math.max(1, Math.floor(impPlayers / 3)), impSpies + 1);
+      syncImpCounts();
+    });
+    $("btnImpStart").addEventListener("click", () => {
+      impSecretCard = CLASH_CARDS[Math.floor(Math.random() * CLASH_CARDS.length)];
+      impRoles = Array(impPlayers).fill(impSecretCard);
+      const spySet = new Set();
+      while (spySet.size < impSpies) spySet.add(Math.floor(Math.random() * impPlayers));
+      spySet.forEach((i) => { impRoles[i] = "ШПИГУН 🕵️"; });
+      impTurn = 0;
+      $("impSetupPanel").classList.add("hidden");
+      $("impActivePanel").classList.add("hidden");
+      $("impPassPanel").classList.remove("hidden");
+      $("impPlayerHeader").textContent = `ГРАВЕЦЬ 1 / ${impPlayers}`;
+      $("impRevealBox").textContent = "Натисни, щоб побачити роль";
+      $("btnImpReveal").classList.remove("hidden");
+      $("btnImpNext").classList.add("hidden");
+    });
+    $("btnImpReveal").addEventListener("click", () => {
+      $("impRevealBox").textContent = impRoles[impTurn];
+      $("btnImpReveal").classList.add("hidden");
+      $("btnImpNext").classList.remove("hidden");
+    });
+    $("btnImpNext").addEventListener("click", () => {
+      impTurn++;
+      if (impTurn >= impPlayers) {
+        $("impPassPanel").classList.add("hidden");
+        $("impActivePanel").classList.remove("hidden");
+        $("impAnswerBox").classList.add("hidden");
+      } else {
+        $("impPlayerHeader").textContent = `ГРАВЕЦЬ ${impTurn + 1} / ${impPlayers}`;
+        $("impRevealBox").textContent = "Натисни, щоб побачити роль";
+        $("btnImpReveal").classList.remove("hidden");
+        $("btnImpNext").classList.add("hidden");
+      }
+    });
+    $("btnImpShowAnswer").addEventListener("click", () => {
+      $("impAnswerBox").textContent = `Картка: ${impSecretCard}`;
+      $("impAnswerBox").classList.remove("hidden");
+    });
+    $("btnImpReset").addEventListener("click", () => {
+      $("impActivePanel").classList.add("hidden");
+      $("impSetupPanel").classList.remove("hidden");
+    });
   }
 
   function initThemeAndSplash() {
@@ -1240,6 +1654,7 @@
 
   // Boot
   initThemeAndSplash();
+  initFunAndTools();
   initPlatform();
   initTabs();
   bindEvents();
