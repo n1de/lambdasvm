@@ -266,6 +266,8 @@
   function applyAccessUi() {
     $("navSecondHand").classList.toggle("hidden", !state.canSecondHand);
     $("navNotes").classList.toggle("hidden", !state.canNotes);
+    $("btnAddNote").classList.toggle("hidden", !state.canCreateNotes);
+    $("noteGroupSelect").classList.toggle("hidden", !state.canPickNoteGroup);
   }
 
   async function syncWebUserProfile() {
@@ -278,8 +280,9 @@
         .maybeSingle();
 
       const nowIso = new Date().toISOString();
-      if (!existing) {
-        const created = {
+      let userRow = existing;
+      if (!userRow) {
+        userRow = {
           id: state.playerId,
           nickname: state.playerName,
           device_model: detectWebDeviceModel(),
@@ -288,21 +291,26 @@
           groups_json: ["Усім"],
           last_seen_at: nowIso,
         };
-        await supabaseClient.from("app_users").upsert(created);
-        state.canSecondHand = false;
-        state.canNotes = false;
-        state.groups = ["Усім"];
+        await supabaseClient.from("app_users").upsert(userRow);
       } else {
         await supabaseClient.from("app_users").upsert({
-          ...existing,
+          ...userRow,
           nickname: state.playerName,
           device_model: detectWebDeviceModel(),
           last_seen_at: nowIso,
         });
-        state.canSecondHand = Boolean(existing.can_secondhand);
-        state.canNotes = Boolean(existing.can_notes);
-        state.groups = Array.isArray(existing.groups_json) ? existing.groups_json : ["Усім"];
       }
+
+      const myGroupNames = Array.isArray(userRow.groups_json) ? userRow.groups_json : ["Усім"];
+      const { data: allGroups } = await supabaseClient.from("app_groups").select("*");
+      const matchedGroups = (allGroups || []).filter((g) => myGroupNames.includes(g.name));
+
+      state.canSecondHand = Boolean(userRow.can_secondhand) || matchedGroups.some((g) => g.can_secondhand);
+      state.canNotes = Boolean(userRow.can_notes) || matchedGroups.some((g) => g.can_notes);
+      state.canCreateNotes = matchedGroups.some((g) => g.can_create_notes);
+      state.canPickNoteGroup = matchedGroups.some((g) => g.can_pick_note_group);
+      state.groups = myGroupNames;
+
       localStorage.setItem("lsvm_can_sh", state.canSecondHand ? "1" : "0");
       localStorage.setItem("lsvm_can_notes", state.canNotes ? "1" : "0");
       localStorage.setItem("lsvm_groups", JSON.stringify(state.groups));
@@ -504,6 +512,9 @@
       $("btnSubmitFreeText").disabled = false;
       state.maxAttempts = Number(data.maxAttempts) || 0;
       state.attemptsUsed = 0;
+      state.hasVotedSkip = false;
+      $("btnVoteSkip").disabled = false;
+      $("btnVoteSkip").textContent = "⏭ Скіп";
 
       if (state.quizMode === "MULTIPLE_CHOICE") {
         $("playFreeTextBox").classList.add("hidden");
@@ -525,6 +536,9 @@
       showMusicPanel("musicPlayPanel");
       startRoundTimer(state.remainingSec);
     } else if (type === "ROUND_UPDATE") {
+      if (typeof data.skipVotesCount === "number" && typeof data.skipVotesRequired === "number") {
+        $("btnVoteSkip").textContent = `⏭ Скіп (${data.skipVotesCount}/${data.skipVotesRequired})`;
+      }
       const me = (data.leaderboard || []).find((p) => p.playerId === state.playerId);
       if (me && me.hasAnsweredCurrentRound) {
         const fb = $("playFeedback");
@@ -1021,6 +1035,15 @@
     $("btnLeaveRoom").addEventListener("click", disconnectMusic);
     $("btnRevealLeave").addEventListener("click", disconnectMusic);
     $("btnSubmitFreeText").addEventListener("click", submitFreeTextGuess);
+    $("btnVoteSkip").addEventListener("click", () => {
+      if (state.hasVotedSkip) return;
+      state.hasVotedSkip = true;
+      $("btnVoteSkip").disabled = true;
+      sendMusicPacket("VOTE_SKIP", {
+        playerId: state.playerId,
+        roundIndex: state.currentRoundIndex,
+      });
+    });
     $("btnSyncStores").addEventListener("click", () => syncSecondHandsFromSupabase(false));
 
     // Second-Hand filters
@@ -1127,7 +1150,96 @@
     $("btnHumanaSave").addEventListener("click", saveHumanaCycleUpdate);
   }
 
+  // ---------- Themes & Animated Splash ----------
+  const THEME_KEYS = ["light", "dark", "random"];
+  let webThemeMode = localStorage.getItem("lsvm_theme_mode") || "light";
+  let webThemeSeed = Number(localStorage.getItem("lsvm_theme_seed") || 42);
+
+  function clearInlineThemeVars() {
+    const vars = ["--bg", "--surface", "--surface-2", "--border", "--text", "--muted", "--accent", "--accent-on"];
+    vars.forEach((v) => document.documentElement.style.removeProperty(v));
+  }
+
+  function applyStructuredRandomWebTheme(seed) {
+    let s = (seed * 2654435761 + 1013904223) >>> 0;
+    const next = () => {
+      s = (1664525 * s + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+    const hue = Math.floor(next() * 360);
+    const isDark = next() > 0.5;
+    const offset = isDark ? [0, 38, 150][Math.floor(next() * 3)] : (next() > 0.5 ? 0 : 22);
+    const accentHue = (hue + offset) % 360;
+    const root = document.documentElement.style;
+    if (isDark) {
+      root.setProperty("--bg", `hsl(${hue}, 24%, 6%)`);
+      root.setProperty("--surface", `hsl(${hue}, 22%, 11%)`);
+      root.setProperty("--surface-2", `hsl(${hue}, 24%, 16%)`);
+      root.setProperty("--border", `hsl(${hue}, 22%, 25%)`);
+      root.setProperty("--text", `hsl(${hue}, 10%, 95%)`);
+      root.setProperty("--muted", `hsl(${hue}, 12%, 65%)`);
+      root.setProperty("--accent", `hsl(${accentHue}, 84%, 64%)`);
+      root.setProperty("--accent-on", "#0D0E12");
+    } else {
+      root.setProperty("--bg", `hsl(${hue}, 30%, 96%)`);
+      root.setProperty("--surface", "#FFFFFF");
+      root.setProperty("--surface-2", `hsl(${hue}, 34%, 92%)`);
+      root.setProperty("--border", `hsl(${hue}, 26%, 84%)`);
+      root.setProperty("--text", `hsl(${hue}, 28%, 14%)`);
+      root.setProperty("--muted", `hsl(${hue}, 16%, 42%)`);
+      root.setProperty("--accent", `hsl(${accentHue}, 62%, 47%)`);
+      root.setProperty("--accent-on", "#FFFFFF");
+    }
+  }
+
+  function applyWebTheme(mode, seed) {
+    webThemeMode = THEME_KEYS.includes(mode) ? mode : "light";
+    webThemeSeed = seed;
+    localStorage.setItem("lsvm_theme_mode", webThemeMode);
+    localStorage.setItem("lsvm_theme_seed", String(webThemeSeed));
+    clearInlineThemeVars();
+    document.documentElement.removeAttribute("data-theme");
+    if (webThemeMode === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else if (webThemeMode === "random") {
+      applyStructuredRandomWebTheme(webThemeSeed);
+    }
+    const btnCycle = $("btnThemeCycle");
+    const btnReroll = $("btnThemeReroll");
+    if (btnCycle) {
+      btnCycle.textContent = webThemeMode === "light" ? "☀️" : webThemeMode === "dark" ? "🌙" : "🎨";
+    }
+    if (btnReroll) {
+      btnReroll.classList.toggle("hidden", webThemeMode !== "random");
+    }
+  }
+
+  function initThemeAndSplash() {
+    applyWebTheme(webThemeMode, webThemeSeed);
+    const btnCycle = $("btnThemeCycle");
+    const btnReroll = $("btnThemeReroll");
+    if (btnCycle) {
+      btnCycle.addEventListener("click", () => {
+        const nextIdx = (THEME_KEYS.indexOf(webThemeMode) + 1) % THEME_KEYS.length;
+        applyWebTheme(THEME_KEYS[nextIdx], webThemeSeed);
+      });
+    }
+    if (btnReroll) {
+      btnReroll.addEventListener("click", () => {
+        applyWebTheme("random", webThemeSeed + 1 + (Date.now() % 97));
+      });
+    }
+    const splash = $("splashOverlay");
+    if (splash) {
+      setTimeout(() => {
+        splash.classList.add("fade-out");
+        setTimeout(() => splash.remove(), 380);
+      }, 1150);
+    }
+  }
+
   // Boot
+  initThemeAndSplash();
   initPlatform();
   initTabs();
   bindEvents();
