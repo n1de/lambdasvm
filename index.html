@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A0A0C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ΛСВМ" />
+  <title>ΛСВМ</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div>
+        <h1 class="brand-title">ΛСВМ</h1>
+        <p id="envSubtitle" class="brand-sub">PWA · Львів</p>
+      </div>
+      <span id="connBadge" class="badge badge-muted">Офлайн</span>
+    </header>
+
+    <!-- Toast Banner -->
+    <div id="toastBanner" class="toast hidden" role="status"></div>
+
+    <!-- Main Views -->
+    <main class="main-content">
+      <!-- TAB 1: GUESS THE MUSIC -->
+      <section id="viewMusic" class="tab-view active">
+        <!-- Music Join View -->
+        <div id="musicJoinPanel" class="stack">
+          <div class="card">
+            <h2 class="card-title accent">Вгадай музику</h2>
+            <p class="muted">Звук грає на телефоні Хоста. Підключайся за 4-символьним кодом кімнати або локальним LAN IP.</p>
+
+            <label class="field-label" for="playerNameInput">Твоє ім'я</label>
+            <input id="playerNameInput" class="input" type="text" placeholder="Гравець" maxlength="24" />
+
+            <label class="field-label" for="roomCodeInput">Код кімнати (Supabase Realtime)</label>
+            <div class="row">
+              <input id="roomCodeInput" class="input code-input" type="text" placeholder="HUL7" maxlength="4" autocomplete="off" />
+              <button id="btnJoinSupabase" class="btn btn-primary">Увійти</button>
+            </div>
+
+            <label class="field-label" for="lanAddressInput">Або локальний LAN / Hotspot</label>
+            <div class="row">
+              <input id="lanAddressInput" class="input" type="text" placeholder="192.168.43.1:8765" autocomplete="off" />
+              <button id="btnJoinLan" class="btn btn-secondary">LAN</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Music Lobby View -->
+        <div id="musicLobbyPanel" class="stack hidden">
+          <div class="card card-accent">
+            <div class="row-between">
+              <div>
+                <span class="label-small">КІМНАТА</span>
+                <div id="lobbyRoomCode" class="big-code">----</div>
+              </div>
+              <button id="btnLeaveRoom" class="btn btn-ghost">Вийти</button>
+            </div>
+            <div class="stat-row"><span>Плейлист</span><strong id="lobbyPlaylist">—</strong></div>
+            <div class="stat-row"><span>Режим</span><strong id="lobbyMode">—</strong></div>
+            <div class="stat-row"><span>Раундів</span><strong id="lobbyRounds">—</strong></div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Гравці в лобі</h3>
+            <div id="lobbyPlayersList" class="stack-sm"></div>
+          </div>
+
+          <p class="center muted">Чекаємо, поки Хост запустить раунд…</p>
+        </div>
+
+        <!-- Music Active Round View -->
+        <div id="musicPlayPanel" class="stack hidden">
+          <div class="row-between">
+            <div>
+              <div id="playRoundTitle" class="title-lg">Раунд 1 / 10</div>
+              <div class="muted">Слухай колонку Хоста</div>
+            </div>
+            <div id="playTimer" class="timer-big">30с</div>
+          </div>
+
+          <div class="progress-track">
+            <div id="playProgressBar" class="progress-fill" style="width: 100%"></div>
+          </div>
+
+          <!-- 4 Multiple Choice -->
+          <div id="playChoiceBox" class="stack-sm hidden"></div>
+
+          <!-- Free-Text Fuzzy Input (Single Unified Field) -->
+          <div id="playFreeTextBox" class="card stack-sm hidden">
+            <input id="guessArtistInput" class="input" type="text" placeholder="Виконавець · Назва" autocomplete="off" />
+            <button id="btnSubmitFreeText" class="btn btn-primary btn-lg">ВІДПОВІСТИ</button>
+          </div>
+
+          <div id="playFeedback" class="feedback-banner hidden"></div>
+        </div>
+
+        <!-- Music Round Reveal / Match Over -->
+        <div id="musicRevealPanel" class="stack hidden">
+          <div class="card card-accent">
+            <span id="revealBadge" class="label-small">ВІДПОВІДЬ</span>
+            <div class="reveal-header">
+              <img id="revealArtwork" class="artwork hidden" alt="" />
+              <div>
+                <div id="revealTitle" class="title-lg accent">—</div>
+                <div id="revealArtist" class="title-md">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Таблиця лідерів</h3>
+            <div id="revealLeaderboard" class="stack-sm"></div>
+          </div>
+
+          <button id="btnRevealLeave" class="btn btn-ghost hidden">Повернутися в меню</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: SECOND-HAND MAP -->
+      <section id="viewSecondHand" class="tab-view">
+        <!-- Humana 35-day cycle banner -->
+        <div id="humanaBanner" class="card card-humana">
+          <div class="row-between">
+            <div>
+              <div id="humanaCycleMeta" class="label-small humana-text">HUMANA · День —/35</div>
+              <div id="humanaCyclePhase" class="title-md">Завантаження…</div>
+            </div>
+            <button id="btnUpdateHumana" class="btn btn-ghost btn-sm">Оновити</button>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="chip-row">
+          <button id="chipOnlyHumana" class="chip">Тільки HUMANA</button>
+          <button id="chipOnlyOpen" class="chip">Зараз відчинено</button>
+          <button id="chipRestock1" class="chip" data-days="1">Завоз ≤1д</button>
+          <button id="chipRestock3" class="chip" data-days="3">Завоз ≤3д</button>
+          <button id="chipRestock7" class="chip" data-days="7">Завоз ≤7д</button>
+          <button id="btnToggleSatellite" class="chip chip-accent">Супутник</button>
+          <button id="btnToggleMapList" class="chip chip-accent">Список</button>
+          <button id="btnAddStore" class="chip chip-accent">+ Додати</button>
+        </div>
+
+        <!-- Map Container -->
+        <div id="mapContainer" class="map-box">
+          <div id="secondHandMap"></div>
+        </div>
+
+        <!-- List Container -->
+        <div id="storeListContainer" class="stack-sm hidden"></div>
+      </section>
+
+      <!-- TAB 3: NOTES -->
+      <section id="viewNotes" class="tab-view">
+        <div class="row-between">
+          <h2 class="title-lg">Нотатки</h2>
+          <button id="btnAddNote" class="btn btn-primary btn-sm">+ Нова</button>
+        </div>
+        <div id="notesListContainer" class="stack-sm"></div>
+      </section>
+
+      <!-- TAB 4: INFO / SETTINGS -->
+      <section id="viewSettings" class="tab-view">
+        <div class="card stack-sm">
+          <h2 class="card-title accent">Налаштування та статус</h2>
+          <div class="stat-row"><span>Supabase Cloud</span><strong id="settingsSupabaseStatus">—</strong></div>
+          <div class="stat-row"><span>Режим</span><strong id="settingsEnvMode">Safari PWA</strong></div>
+          <div class="stat-row"><span>Часовий пояс</span><strong>Europe/Kyiv</strong></div>
+          <button id="btnSyncStores" class="btn btn-secondary">Синхронізувати секонди з Supabase</button>
+        </div>
+
+        <div class="card stack-sm">
+          <h3 class="card-title">Встановлення на iPhone</h3>
+          <p class="muted">У Safari натисни кнопку <strong>Поділитися</strong> → <strong>На початковий екран</strong>, щоб відкривати BigHulCB на весь екран як звичайний додаток.</p>
+        </div>
+
+        <footer class="easter-egg-footer">Тут був СВ</footer>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="viewMusic">Музика</button>
+      <button id="navSecondHand" class="nav-btn hidden" data-tab="viewSecondHand">Сешки</button>
+      <button id="navNotes" class="nav-btn hidden" data-tab="viewNotes">Нотатки</button>
+      <button class="nav-btn" data-tab="viewSettings">Інфо</button>
+    </nav>
+  </div>
+
+  <!-- First-Launch Nickname Onboarding Modal -->
+  <div id="nickModal" class="modal hidden">
+    <div class="modal-card stack-sm">
+      <h3 class="title-lg accent">ΛСВМ</h3>
+      <input id="onboardingNickInput" class="input" type="text" placeholder="Твій нік" maxlength="24" />
+      <button id="btnOnboardingSave" class="btn btn-primary btn-lg">ПРОДОВЖИТИ</button>
+    </div>
+  </div>
+
+  <!-- Add Shared Note Modal -->
+  <div id="noteEditorModal" class="modal hidden">
+    <div class="modal-card stack-sm">
+      <h3 class="title-lg accent">Нова нотатка</h3>
+      <input id="noteTitleInput" class="input" type="text" placeholder="Назва" />
+      <textarea id="noteBodyInput" class="input" rows="3" placeholder="Нотатка"></textarea>
+      <select id="noteGroupSelect" class="input">
+        <option value="Усім">Усім</option>
+        <option value="Свої">Свої</option>
+        <option value="Олухи">Олухи</option>
+      </select>
+      <div class="row">
+        <button id="btnNoteCancel" class="btn btn-ghost">Скасувати</button>
+        <button id="btnNoteSave" class="btn btn-primary">Зберегти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Store Detail Modal -->
+  <div id="storeDetailModal" class="modal hidden">
+    <div class="modal-card stack-sm">
+      <div class="row-between">
+        <div>
+          <h3 id="detailName" class="title-lg">—</h3>
+          <p id="detailAddress" class="muted">—</p>
+        </div>
+        <span id="detailChainBadge" class="badge">—</span>
+      </div>
+      <div id="detailOpenBadge" class="status-pill">—</div>
+      <div class="stat-row"><span>Останній завоз</span><strong id="detailRestock">—</strong></div>
+      <div id="detailPromoRow" class="stat-row hidden"><span>Акція</span><strong id="detailPromo" class="accent">—</strong></div>
+      <p id="detailNotes" class="muted"></p>
+      <div id="detailSchedule" class="schedule-box"></div>
+
+      <input id="quickPromoInput" class="input" type="text" placeholder="Швидка акція (напр. Все по 26 грн)" />
+      <div class="row">
+        <button id="btnQuickRestockToday" class="btn btn-secondary">Завоз сьогодні</button>
+        <button id="btnQuickSavePromo" class="btn btn-primary">Оновити акцію</button>
+      </div>
+      <div class="row">
+        <button id="btnDetailEdit" class="btn btn-ghost">Редагувати</button>
+        <button id="btnDetailClose" class="btn btn-ghost">Закрити</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Store Create/Edit Modal -->
+  <div id="storeEditorModal" class="modal hidden">
+    <div class="modal-card stack-sm">
+      <h3 id="editorTitle" class="title-lg accent">Новий секонд-хенд</h3>
+      <p id="editorCoords" class="label-small"></p>
+      <input id="edName" class="input" type="text" placeholder="Назва магазину" />
+      <select id="edChain" class="input">
+        <option value="HUMANA">HUMANA</option>
+        <option value="WEIGHT">На вагу</option>
+        <option value="PIECE">Поштучно</option>
+        <option value="MIXED">Мікс</option>
+      </select>
+      <input id="edAddress" class="input" type="text" placeholder="Адреса у Львові" />
+      <div class="row">
+        <input id="edRestock" class="input" type="date" />
+        <input id="edCycle" class="input" type="number" min="1" max="90" value="7" placeholder="Цикл" />
+      </div>
+      <input id="edPromo" class="input" type="text" placeholder="Актуальна акція (опціонально)" />
+      <div class="row-between">
+        <span class="label-small">Графік (Пн–Нд)</span>
+        <button id="btnCopyMonFri" class="btn btn-ghost btn-sm">Пн→Пт</button>
+      </div>
+      <div id="edScheduleFields" class="schedule-grid"></div>
+      <textarea id="edNotes" class="input" rows="2" placeholder="Нотатки (поверхи, вінтаж...)"></textarea>
+      <div class="row">
+        <button id="btnEditorCancel" class="btn btn-ghost">Скасувати</button>
+        <button id="btnEditorSave" class="btn btn-primary">Зберегти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Humana Global Cycle Modal -->
+  <div id="humanaModal" class="modal hidden">
+    <div class="modal-card stack-sm">
+      <h3 class="title-lg humana-text">Оновити цикл HUMANA (35 днів)</h3>
+      <p class="muted">Вкажи дату останнього централізованого завозу нової колекції.</p>
+      <label class="field-label" for="humanaStartInput">Дата старту циклу</label>
+      <input id="humanaStartInput" class="input" type="date" />
+      <label class="field-label" for="humanaFinalPriceInput">Ціна в фінальний 35-й день (грн)</label>
+      <input id="humanaFinalPriceInput" class="input" type="number" value="26" min="1" />
+      <div class="row">
+        <button id="btnHumanaCancel" class="btn btn-ghost">Скасувати</button>
+        <button id="btnHumanaSave" class="btn btn-primary">Оновити</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

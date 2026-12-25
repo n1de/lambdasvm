@@ -1,0 +1,17 @@
+{
+  "name": "ΛСВМ",
+  "short_name": "ΛСВМ",
+  "description": "Компаньйон для тусовок у Львові: Вгадай музику та Карта секонд-хендів",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0A0C",
+  "theme_color": "#0A0A0C",
+  "icons": [
+    {
+      "src": "./logo_lsvm.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
