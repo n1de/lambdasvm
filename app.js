@@ -507,6 +507,7 @@
       "musicJoinPanel",
       "musicPlaylistsPanel",
       "musicPlaylistDetailPanel",
+      "musicYearPanel",
       "musicLobbyPanel",
       "musicPlayPanel",
       "musicRevealPanel",
@@ -621,15 +622,13 @@
 
   function evaluateHostFuzzyGuess(rawInput, track) {
     const norm = normalizeMusicStr(rawInput);
-    if (!norm) return 0;
+    if (!norm) return { artistMatched: false, titleMatched: false, pts: 0 };
     const tNorm = normalizeMusicStr(track.title);
     const aNorm = normalizeMusicStr(track.artist);
     const hitTitle = matchesPartialMusic(norm, tNorm) || (norm.includes(tNorm) && tNorm.length >= 3);
     const hitArtist = matchesPartialMusic(norm, aNorm) || (norm.includes(aNorm) && aNorm.length >= 3);
-    if (hitTitle && hitArtist) return 100;
-    if (hitTitle) return 75;
-    if (hitArtist) return 45;
-    return 0;
+    const pts = hitTitle && hitArtist ? 100 : hitTitle ? 75 : hitArtist ? 45 : 0;
+    return { artistMatched: hitArtist, titleMatched: hitTitle, pts };
   }
 
   async function resolveItunesPreview(track) {
@@ -796,6 +795,11 @@
     hostState.players.forEach((p) => {
       p.hasAnsweredCurrentRound = false;
       p.lastRoundScore = 0;
+      p.guessedArtist = false;
+      p.guessedTitle = false;
+      p.revealedArtistName = null;
+      p.revealedTitleName = null;
+      p.revealedArtworkUrl = null;
     });
 
     showToast("Завантаження треку…");
@@ -868,21 +872,35 @@
       if (guess.choiceText === correctLabel) {
         const speedBonus = Math.round(Math.max(0, 30 - (guess.elapsedSec || 0)) * 2);
         pts = 100 + speedBonus;
+        p.guessedArtist = true;
+        p.guessedTitle = true;
       }
       p.hasAnsweredCurrentRound = true;
     } else {
       const combined = guess.artistInput || guess.titleInput || "";
-      pts = evaluateHostFuzzyGuess(combined, hostState.activeTrack);
-      if (pts > 0) {
-        pts += Math.round(Math.max(0, 30 - (guess.elapsedSec || 0)));
+      const res = evaluateHostFuzzyGuess(combined, hostState.activeTrack);
+      const newArtist = res.artistMatched && !p.guessedArtist;
+      const newTitle = res.titleMatched && !p.guessedTitle;
+      if (newArtist) p.guessedArtist = true;
+      if (newTitle) p.guessedTitle = true;
+      if (newArtist && newTitle) {
+        pts = 100 + Math.round(Math.max(0, 30 - (guess.elapsedSec || 0)));
+      } else if (newArtist || newTitle) {
+        pts = 55 + Math.round(Math.max(0, 30 - (guess.elapsedSec || 0)) * 0.5);
+      }
+      if (p.guessedArtist && p.guessedTitle) {
         p.hasAnsweredCurrentRound = true;
       } else if (hostState.maxAttempts > 0 && guess.finalAttempt) {
         p.hasAnsweredCurrentRound = true;
       }
     }
 
+    if (p.guessedArtist) p.revealedArtistName = hostState.activeTrack.artist;
+    if (p.guessedTitle) p.revealedTitleName = hostState.activeTrack.title;
+    if (p.guessedArtist || p.guessedTitle) p.revealedArtworkUrl = hostState.activeTrack._artworkUrl || "";
+
     if (pts > 0) {
-      p.lastRoundScore = pts;
+      p.lastRoundScore = (p.lastRoundScore || 0) + pts;
       p.totalScore = (p.totalScore || 0) + pts;
     }
 
@@ -1061,6 +1079,8 @@
 
       $("playRoundTitle").textContent = `Раунд ${state.currentRoundIndex} / ${state.totalRounds}`;
       $("playFeedback").classList.add("hidden");
+      $("playLiveGuessCard").classList.add("hidden");
+      $("playLiveArtwork").classList.add("hidden");
       $("guessArtistInput").value = "";
       $("guessArtistInput").disabled = false;
       $("btnSubmitFreeText").disabled = false;
@@ -1094,10 +1114,33 @@
         $("btnVoteSkip").textContent = `⏭ Скіп (${data.skipVotesCount}/${data.skipVotesRequired})`;
       }
       const me = (data.leaderboard || []).find((p) => p.playerId === state.playerId);
-      if (me && me.hasAnsweredCurrentRound) {
-        const fb = $("playFeedback");
-        fb.textContent = me.lastRoundScore > 0 ? `Зараховано! +${me.lastRoundScore} б.` : "Мимо (0 б.)";
-        fb.classList.remove("hidden");
+      if (me) {
+        if (me.guessedArtist || me.guessedTitle) {
+          $("playLiveGuessCard").classList.remove("hidden");
+          const art = $("playLiveArtwork");
+          if (me.revealedArtworkUrl) {
+            art.src = me.revealedArtworkUrl;
+            art.classList.remove("hidden");
+          } else {
+            art.classList.add("hidden");
+          }
+          $("playLiveArtist").textContent = me.guessedArtist
+            ? `✓ Виконавець: ${me.revealedArtistName || ""}`
+            : "○ Виконавець: ?";
+          $("playLiveArtist").style.color = me.guessedArtist ? "var(--success)" : "var(--muted)";
+          $("playLiveTitle").textContent = me.guessedTitle
+            ? `✓ Назва: ${me.revealedTitleName || ""}`
+            : "○ Назва: ?";
+          $("playLiveTitle").style.color = me.guessedTitle ? "var(--success)" : "var(--muted)";
+        }
+        if (me.hasAnsweredCurrentRound) {
+          state.hasSubmitted = true;
+          $("guessArtistInput").disabled = true;
+          $("btnSubmitFreeText").disabled = true;
+          const fb = $("playFeedback");
+          fb.textContent = me.lastRoundScore > 0 ? `Зараховано! +${me.lastRoundScore} б.` : "Мимо (0 б.)";
+          fb.classList.remove("hidden");
+        }
       }
     } else if (type === "ROUND_END") {
       clearInterval(state.roundTimerId);
@@ -2025,7 +2068,7 @@
       btn.addEventListener("click", () => {
         const target = btn.dataset.fun;
         document.querySelectorAll(".sub-pill").forEach((b) => b.classList.toggle("active", b === btn));
-        ["funWheelPanel", "funCoinPanel", "funImposterPanel"].forEach((id) => {
+        ["funWheelPanel", "funCoinPanel", "funImposterPanel", "funHeroesPanel"].forEach((id) => {
           $(id).classList.toggle("hidden", id !== target);
         });
         if (target === "funWheelPanel") drawWebWheel();
@@ -2128,6 +2171,487 @@
     $("btnImpReset").addEventListener("click", () => {
       $("impActivePanel").classList.add("hidden");
       $("impSetupPanel").classList.remove("hidden");
+    });
+
+    // --- Band Year Sub-Game (Online Lobby + Solo + Λ Line Slider + Album Artwork & Preview) ---
+    let bandYearsData = [];
+    let albumYearsData = [];
+    let yearRole = "SOLO"; // "HOST" | "GUEST" | "SOLO"
+    let yearRoomCode = "";
+    let yearChannel = null;
+    let yearQueue = [];
+    let yearPlayers = [];
+    let yearCurrentRound = null;
+    let yearHasSubmitted = false;
+    let yearTimerId = null;
+
+    fetchJsonWithRootFallback("band_years.json").then((d) => {
+      if (Array.isArray(d)) bandYearsData = d;
+    });
+    fetchJsonWithRootFallback("album_years.json").then((d) => {
+      if (Array.isArray(d)) albumYearsData = d;
+    });
+
+    function showYearSub(boxId) {
+      ["yearHubBox", "yearJoinBox", "yearLobbyBox", "yearPlayBox", "yearRevealBox"].forEach((id) => {
+        $(id).classList.toggle("hidden", id !== boxId);
+      });
+    }
+
+    function syncYearSliderVisual(val) {
+      const clamped = Math.min(2026, Math.max(1950, Number(val) || 1995));
+      const slider = $("yearRangeSlider");
+      slider.value = String(clamped);
+      const pct = ((clamped - 1950) / (2026 - 1950)) * 100;
+      slider.style.setProperty("--pct", `${pct}%`);
+      $("yearSliderValue").textContent = String(clamped);
+      if (!yearHasSubmitted) {
+        $("btnYearSubmit").textContent = `✓ ПІДТВЕРДИТИ ${clamped}`;
+      }
+    }
+
+    function sendYearEvent(evt, payloadObj) {
+      if (!yearChannel) return;
+      yearChannel.send({
+        type: "broadcast",
+        event: evt,
+        payload: { type: evt, payloadJson: JSON.stringify(payloadObj) },
+      });
+    }
+
+    async function leaveYearRoom() {
+      clearInterval(yearTimerId);
+      stopHostAudio();
+      if (yearChannel && supabaseClient) {
+        await supabaseClient.removeChannel(yearChannel);
+      }
+      yearChannel = null;
+      yearRoomCode = "";
+      yearCurrentRound = null;
+    }
+
+    function renderYearLobbyPlayers() {
+      const box = $("yearLobbyPlayers");
+      box.innerHTML = "";
+      [...yearPlayers].sort((a, b) => (b.score || 0) - (a.score || 0)).forEach((p) => {
+        const r = document.createElement("div");
+        r.className = "stat-row";
+        r.innerHTML = `<span>${escapeHtml(p.isHost ? `${p.playerName} (Хост)` : p.playerName)}</span><strong>${p.score || 0} б.</strong>`;
+        box.appendChild(r);
+      });
+    }
+
+    function broadcastYearLobby() {
+      if (yearRole !== "HOST") return;
+      sendYearEvent("YEAR_LOBBY", {
+        roomCode: yearRoomCode,
+        genre: $("yearGenreSelect").value,
+        mode: $("yearModeSelect").value,
+        totalRounds: Math.min(30, Math.max(3, Number($("yearRoundsInput").value) || 8)),
+        players: yearPlayers,
+      });
+    }
+
+    function startYearTimer(sec) {
+      clearInterval(yearTimerId);
+      let left = sec;
+      $("yearTimer").textContent = `${left}с`;
+      yearTimerId = setInterval(() => {
+        left = Math.max(0, left - 1);
+        $("yearTimer").textContent = `${left}с`;
+        if (left <= 0) {
+          clearInterval(yearTimerId);
+          if (yearRole === "HOST" || yearRole === "SOLO") finishYearHostRound();
+        }
+      }, 1000);
+    }
+
+    function applyYearRoundStart(sp) {
+      yearCurrentRound = sp;
+      yearHasSubmitted = false;
+      $("yearMetaLabel").textContent = `РАУНД ${sp.roundIndex} / ${sp.totalRounds} · ${sp.genre}`;
+      $("yearBandName").textContent = sp.bandName;
+      const qType = sp.questionType || (sp.askDebut ? "DEBUT" : "FORMED");
+      $("yearQuestionSub").textContent =
+        qType === "DEBUT"
+          ? `Рік дебютного альбому «${sp.debutAlbum}»`
+          : qType === "ALBUM"
+          ? `Рік виходу альбому «${sp.debutAlbum}»`
+          : "Рік заснування гурту";
+      const art = $("yearArtworkImg");
+      if (sp.artworkUrl) {
+        art.src = sp.artworkUrl;
+        art.classList.remove("hidden");
+      } else {
+        art.classList.add("hidden");
+      }
+      $("yearRangeSlider").disabled = false;
+      $("btnYearSubmit").disabled = false;
+      $("yearSubmittedHint").classList.add("hidden");
+      syncYearSliderVisual(1995);
+      showYearSub("yearPlayBox");
+      startYearTimer(sp.durationSec || 25);
+    }
+
+    function applyYearRoundEnd(ep) {
+      clearInterval(yearTimerId);
+      stopHostAudio();
+      yearPlayers = ep.leaderboard || yearPlayers;
+      $("yearRevealBand").textContent = ep.bandName;
+      $("yearRevealAnswer").textContent = String(ep.targetYear);
+      $("yearRevealSub").textContent =
+        ep.extraHint || (ep.askDebut ? `Дебют: «${ep.debutAlbum}»` : `Засновано · Дебют: ${ep.debutYear}`);
+      const box = $("yearRevealScores");
+      box.innerHTML = "";
+      [...yearPlayers].sort((a, b) => (a.lastDiff ?? 999) - (b.lastDiff ?? 999)).forEach((p) => {
+        const r = document.createElement("div");
+        r.className = "stat-row";
+        const gTxt = p.lastGuess != null ? `${p.lastGuess} (±${p.lastDiff} р.)` : "Не встиг";
+        r.innerHTML = `<span>${escapeHtml(p.playerName)}: ${gTxt}</span><strong>${p.score} б.${p.lastDelta ? ` (+${p.lastDelta})` : ""}</strong>`;
+        box.appendChild(r);
+      });
+      const isHostOrSolo = yearRole === "HOST" || yearRole === "SOLO";
+      $("btnYearNext").classList.toggle("hidden", !isHostOrSolo);
+      $("btnYearNext").textContent = ep.isMatchFinished ? "В ЛОБІ" : "НАСТУПНИЙ РАУНД →";
+      $("btnYearNext").dataset.finished = ep.isMatchFinished ? "1" : "0";
+      showYearSub("yearRevealBox");
+    }
+
+    function finishYearHostRound() {
+      if (!yearCurrentRound) return;
+      clearInterval(yearTimerId);
+      stopHostAudio();
+      const q = yearQueue[yearCurrentRound.roundIndex - 1];
+      if (!q) return;
+      const targetYear = q.targetYear;
+      const diffs = yearPlayers.map((p) => (p.lastDiff != null ? p.lastDiff : 999));
+      const minDiff = Math.min(...diffs);
+      yearPlayers.forEach((p) => {
+        const d = p.lastDiff != null ? p.lastDiff : 999;
+        const pts = d === 0 ? 3 : (yearPlayers.length > 1 && d === minDiff && d < 999) ? 1 : (yearPlayers.length === 1 && d <= 2 ? 2 : yearPlayers.length === 1 && d <= 5 ? 1 : 0);
+        p.lastDelta = pts;
+        p.score = (p.score || 0) + pts;
+      });
+      const endPayload = {
+        roundIndex: yearCurrentRound.roundIndex,
+        totalRounds: yearCurrentRound.totalRounds,
+        bandName: q.bandName,
+        questionType: q.questionType,
+        askDebut: q.questionType === "DEBUT",
+        debutAlbum: q.albumName,
+        artworkUrl: yearCurrentRound.artworkUrl || "",
+        targetYear,
+        extraHint: q.extraHint,
+        leaderboard: yearPlayers,
+        isMatchFinished: yearCurrentRound.roundIndex >= yearCurrentRound.totalRounds,
+      };
+      if (yearRole === "HOST") sendYearEvent("YEAR_ROUND_END", endPayload);
+      applyYearRoundEnd(endPayload);
+    }
+
+    function handleYearHostGuess(gp) {
+      if (!yearCurrentRound || gp.roundIndex !== yearCurrentRound.roundIndex) return;
+      const q = yearQueue[yearCurrentRound.roundIndex - 1];
+      if (!q) return;
+      const targetYear = q.targetYear;
+      const p = yearPlayers.find((x) => x.playerId === gp.playerId);
+      if (!p || p.hasAnswered) return;
+      p.lastGuess = gp.guessedYear;
+      p.lastDiff = Math.abs(gp.guessedYear - targetYear);
+      p.hasAnswered = true;
+      if (yearPlayers.every((x) => x.hasAnswered)) finishYearHostRound();
+    }
+
+    async function launchYearHostRound(nextIdx) {
+      const q = yearQueue[nextIdx - 1];
+      if (!q) {
+        renderYearLobbyPlayers();
+        showYearSub("yearLobbyBox");
+        broadcastYearLobby();
+        return;
+      }
+      stopHostAudio();
+      yearPlayers.forEach((p) => {
+        p.lastGuess = null;
+        p.lastDiff = null;
+        p.lastDelta = 0;
+        p.hasAnswered = false;
+      });
+      let media = { previewUrl: "", artworkUrl: "" };
+      if (q.questionType === "DEBUT" || q.questionType === "ALBUM") {
+        media = await resolveItunesPreview({ artist: q.bandName, title: q.albumName });
+      }
+      const sp = {
+        roundIndex: nextIdx,
+        totalRounds: yearQueue.length,
+        bandName: q.bandName,
+        genre: q.genre,
+        questionType: q.questionType,
+        askDebut: q.questionType === "DEBUT",
+        debutAlbum: q.albumName,
+        artworkUrl: media.artworkUrl || "",
+        durationSec: 25,
+      };
+      if (media.previewUrl) {
+        const audio = $("hostAudioPlayer");
+        if (audio) {
+          audio.src = media.previewUrl;
+          audio.play().catch(() => {});
+        }
+      }
+      if (yearRole === "HOST") sendYearEvent("YEAR_ROUND_START", sp);
+      applyYearRoundStart(sp);
+    }
+
+    async function openYearHostOrSolo(isSolo) {
+      if (!isSolo && !supabaseClient) {
+        showToast("Supabase не налаштовано");
+        return;
+      }
+      await leaveYearRoom();
+      yearRole = isSolo ? "SOLO" : "HOST";
+      const nick = state.musicNick || state.playerName || "Гравець";
+      yearPlayers = [{ playerId: state.playerId, playerName: nick, score: 0, isHost: true }];
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      yearRoomCode = isSolo ? "SOLO" : Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+      $("yearLobbyLabel").textContent = isSolo ? "РЕЖИМ" : "КОД КІМНАТИ";
+      $("yearLobbyCode").textContent = yearRoomCode;
+      $("yearHostControls").classList.remove("hidden");
+      $("yearGuestWait").classList.add("hidden");
+      renderYearLobbyPlayers();
+      showYearSub("yearLobbyBox");
+
+      if (!isSolo && supabaseClient) {
+        const ch = supabaseClient.channel(`year:${yearRoomCode}`, { config: { broadcast: { self: false } } });
+        ["YEAR_JOIN", "YEAR_GUESS"].forEach((evt) => {
+          ch.on("broadcast", { event: evt }, ({ payload }) => {
+            const raw = payload && payload.payloadJson ? payload.payloadJson : JSON.stringify(payload);
+            let parsed = null;
+            try { parsed = typeof raw === "string" ? JSON.parse(raw) : raw; } catch (_) { return; }
+            if (evt === "YEAR_JOIN") {
+              const ex = yearPlayers.find((p) => p.playerId === parsed.playerId);
+              if (ex) ex.playerName = parsed.playerName;
+              else yearPlayers.push({ playerId: parsed.playerId, playerName: parsed.playerName || "Гравець", score: 0, isHost: false });
+              renderYearLobbyPlayers();
+              broadcastYearLobby();
+            } else if (evt === "YEAR_GUESS") {
+              handleYearHostGuess(parsed);
+            }
+          });
+        });
+        ch.subscribe((st) => {
+          if (st === "SUBSCRIBED") {
+            broadcastYearLobby();
+            showToast(`Кімната ${yearRoomCode} відкрита!`);
+          }
+        });
+        yearChannel = ch;
+      }
+    }
+
+    async function joinYearOnlineRoom() {
+      const code = $("yearRoomCodeInput").value.trim().toUpperCase();
+      if (code.length < 4 || !supabaseClient) return;
+      await leaveYearRoom();
+      yearRole = "GUEST";
+      yearRoomCode = code;
+      const ch = supabaseClient.channel(`year:${code}`, { config: { broadcast: { self: false } } });
+      ["YEAR_LOBBY", "YEAR_ROUND_START", "YEAR_ROUND_END"].forEach((evt) => {
+        ch.on("broadcast", { event: evt }, ({ payload }) => {
+          const raw = payload && payload.payloadJson ? payload.payloadJson : JSON.stringify(payload);
+          let parsed = null;
+          try { parsed = typeof raw === "string" ? JSON.parse(raw) : raw; } catch (_) { return; }
+          if (evt === "YEAR_LOBBY") {
+            yearPlayers = parsed.players || [];
+            renderYearLobbyPlayers();
+          } else if (evt === "YEAR_ROUND_START") {
+            applyYearRoundStart(parsed);
+          } else if (evt === "YEAR_ROUND_END") {
+            applyYearRoundEnd(parsed);
+          }
+        });
+      });
+      ch.subscribe((st) => {
+        if (st === "SUBSCRIBED") {
+          $("yearLobbyLabel").textContent = "КІМНАТА";
+          $("yearLobbyCode").textContent = code;
+          $("yearHostControls").classList.add("hidden");
+          $("yearGuestWait").classList.remove("hidden");
+          showYearSub("yearLobbyBox");
+          sendYearEvent("YEAR_JOIN", { playerId: state.playerId, playerName: state.musicNick || state.playerName || "iPhone" });
+        }
+      });
+      yearChannel = ch;
+    }
+
+    $("btnMusicGoYear").addEventListener("click", () => {
+      showYearSub("yearHubBox");
+      showMusicPanel("musicYearPanel");
+    });
+    $("btnYearBack").addEventListener("click", async () => {
+      await leaveYearRoom();
+      showMusicPanel("musicHubPanel");
+    });
+    $("btnYearGoJoin").addEventListener("click", () => showYearSub("yearJoinBox"));
+    $("btnYearGoHost").addEventListener("click", () => openYearHostOrSolo(false));
+    $("btnYearGoSolo").addEventListener("click", () => openYearHostOrSolo(true));
+    $("btnYearJoinRoom").addEventListener("click", joinYearOnlineRoom);
+    $("btnYearLeave").addEventListener("click", async () => {
+      await leaveYearRoom();
+      showYearSub("yearHubBox");
+    });
+
+    $("yearRangeSlider").addEventListener("input", (e) => syncYearSliderVisual(e.target.value));
+    $("btnYearDec").addEventListener("click", () => {
+      if (!yearHasSubmitted) syncYearSliderVisual(Number($("yearRangeSlider").value) - 1);
+    });
+    $("btnYearInc").addEventListener("click", () => {
+      if (!yearHasSubmitted) syncYearSliderVisual(Number($("yearRangeSlider").value) + 1);
+    });
+
+    $("btnYearStart").addEventListener("click", () => {
+      const genre = $("yearGenreSelect").value;
+      const mode = $("yearModeSelect").value;
+      const rounds = Math.min(30, Math.max(3, Number($("yearRoundsInput").value) || 8));
+      const bandPool = genre === "Усі" ? [...bandYearsData] : bandYearsData.filter((b) => b.genre === genre);
+      const albumPool = genre === "Усі" ? [...albumYearsData] : albumYearsData.filter((a) => a.genre === genre);
+      const qs = [];
+      if (mode === "FORMED") {
+        bandPool.forEach((b) => qs.push({ bandName: b.name, genre: b.genre, questionType: "FORMED", albumName: b.debutAlbum, targetYear: b.formedYear, extraHint: `Засновано · Дебют: ${b.debutYear}` }));
+      } else if (mode === "DEBUT") {
+        bandPool.forEach((b) => qs.push({ bandName: b.name, genre: b.genre, questionType: "DEBUT", albumName: b.debutAlbum, targetYear: b.debutYear, extraHint: `Дебют: «${b.debutAlbum}»` }));
+      } else if (mode === "ALBUMS") {
+        albumPool.forEach((a) => qs.push({ bandName: a.artist, genre: a.genre, questionType: "ALBUM", albumName: a.album, targetYear: a.year, extraHint: `Альбом: «${a.album}»` }));
+      } else {
+        bandPool.forEach((b) => {
+          qs.push({ bandName: b.name, genre: b.genre, questionType: "FORMED", albumName: b.debutAlbum, targetYear: b.formedYear, extraHint: `Засновано · Дебют: ${b.debutYear}` });
+          qs.push({ bandName: b.name, genre: b.genre, questionType: "DEBUT", albumName: b.debutAlbum, targetYear: b.debutYear, extraHint: `Дебют: «${b.debutAlbum}»` });
+        });
+        albumPool.forEach((a) => qs.push({ bandName: a.artist, genre: a.genre, questionType: "ALBUM", albumName: a.album, targetYear: a.year, extraHint: `Альбом: «${a.album}»` }));
+      }
+      if (!qs.length) {
+        showToast("Завантаж band_years.json та album_years.json на GitHub");
+        return;
+      }
+      qs.sort(() => Math.random() - 0.5);
+      yearQueue = qs.slice(0, rounds);
+      launchYearHostRound(1);
+    });
+
+    $("btnYearSubmit").addEventListener("click", () => {
+      if (yearHasSubmitted || !yearCurrentRound) return;
+      yearHasSubmitted = true;
+      const chosen = Number($("yearRangeSlider").value);
+      $("yearRangeSlider").disabled = true;
+      $("btnYearSubmit").disabled = true;
+      $("btnYearSubmit").textContent = `ЗАФІКСОВАНО: ${chosen}`;
+      if (yearRole !== "SOLO") $("yearSubmittedHint").classList.remove("hidden");
+      const gp = {
+        playerId: state.playerId,
+        playerName: state.musicNick || state.playerName || "Гравець",
+        roundIndex: yearCurrentRound.roundIndex,
+        guessedYear: chosen,
+      };
+      if (yearRole === "HOST" || yearRole === "SOLO") handleYearHostGuess(gp);
+      else sendYearEvent("YEAR_GUESS", gp);
+    });
+
+    $("btnYearNext").addEventListener("click", () => {
+      if ($("btnYearNext").dataset.finished === "1") {
+        renderYearLobbyPlayers();
+        showYearSub("yearLobbyBox");
+        broadcastYearLobby();
+      } else if (yearCurrentRound) {
+        launchYearHostRound(yearCurrentRound.roundIndex + 1);
+      }
+    });
+
+    // --- Guess the Hero (Dota 2 + Brawl Stars) ---
+    let heroesCatalog = { dota2: [], brawlStars: [] };
+    let heroUniverse = "dota2";
+    let heroDeck = [];
+    let heroIdx = 0;
+    let heroHistory = [];
+    let heroTimerId = null;
+    let heroTimeLeft = 60;
+
+    fetchJsonWithRootFallback("heroes_catalog.json").then((d) => {
+      if (d) heroesCatalog = d;
+    });
+
+    $("btnHeroUniDota").addEventListener("click", () => {
+      heroUniverse = "dota2";
+      $("btnHeroUniDota").classList.add("active");
+      $("btnHeroUniBrawl").classList.remove("active");
+    });
+    $("btnHeroUniBrawl").addEventListener("click", () => {
+      heroUniverse = "brawlStars";
+      $("btnHeroUniBrawl").classList.add("active");
+      $("btnHeroUniDota").classList.remove("active");
+    });
+
+    function showHeroCard() {
+      const h = heroDeck[heroIdx];
+      if (!h) return;
+      $("heroPortrait").src = h.imageUrl;
+      $("heroName").textContent = h.name;
+      $("heroScore").textContent = `✅ ${heroHistory.filter((x) => x.ok).length}`;
+    }
+
+    function endHeroRound() {
+      clearInterval(heroTimerId);
+      $("heroPlayBox").classList.add("hidden");
+      $("heroSummaryBox").classList.remove("hidden");
+      const hits = heroHistory.filter((x) => x.ok).length;
+      $("heroSummaryTitle").textContent = `Вгадано: ${hits} / ${heroHistory.length}`;
+      const list = $("heroSummaryList");
+      list.innerHTML = "";
+      heroHistory.forEach((x) => {
+        const r = document.createElement("div");
+        r.className = "stat-row";
+        r.innerHTML = `<span>${escapeHtml(x.name)}</span><strong>${x.ok ? "✅" : "⏭"}</strong>`;
+        list.appendChild(r);
+      });
+    }
+
+    function startHeroGame() {
+      const src = heroesCatalog[heroUniverse] || [];
+      if (!src.length) {
+        showToast("Завантаж heroes_catalog.json на GitHub");
+        return;
+      }
+      heroDeck = [...src].sort(() => Math.random() - 0.5);
+      heroIdx = 0;
+      heroHistory = [];
+      heroTimeLeft = 60;
+      $("heroSetupBox").classList.add("hidden");
+      $("heroSummaryBox").classList.add("hidden");
+      $("heroPlayBox").classList.remove("hidden");
+      $("heroTimer").textContent = "60с";
+      showHeroCard();
+      clearInterval(heroTimerId);
+      heroTimerId = setInterval(() => {
+        heroTimeLeft--;
+        $("heroTimer").textContent = `${heroTimeLeft}с`;
+        if (heroTimeLeft <= 0) endHeroRound();
+      }, 1000);
+    }
+
+    $("btnHeroStart").addEventListener("click", startHeroGame);
+    $("btnHeroAgain").addEventListener("click", () => {
+      $("heroSummaryBox").classList.add("hidden");
+      $("heroSetupBox").classList.remove("hidden");
+    });
+    $("btnHeroStop").addEventListener("click", endHeroRound);
+    $("btnHeroHit").addEventListener("click", () => {
+      heroHistory.push({ name: heroDeck[heroIdx].name, ok: true });
+      heroIdx = (heroIdx + 1) % heroDeck.length;
+      showHeroCard();
+    });
+    $("btnHeroSkip").addEventListener("click", () => {
+      heroHistory.push({ name: heroDeck[heroIdx].name, ok: false });
+      heroIdx = (heroIdx + 1) % heroDeck.length;
+      showHeroCard();
     });
   }
 

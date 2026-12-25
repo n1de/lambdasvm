@@ -1,0 +1,933 @@
+[
+  {
+    "name": "Ramones",
+    "genre": "Pop Punk",
+    "formedYear": 1974,
+    "debutYear": 1976,
+    "debutAlbum": "Ramones"
+  },
+  {
+    "name": "Buzzcocks",
+    "genre": "Pop Punk",
+    "formedYear": 1976,
+    "debutYear": 1978,
+    "debutAlbum": "Another Music in a Different Kitchen"
+  },
+  {
+    "name": "Bad Religion",
+    "genre": "Pop Punk",
+    "formedYear": 1980,
+    "debutYear": 1982,
+    "debutAlbum": "How Could Hell Be Any Worse?"
+  },
+  {
+    "name": "Social Distortion",
+    "genre": "Pop Punk",
+    "formedYear": 1978,
+    "debutYear": 1983,
+    "debutAlbum": "Mommy's Little Monster"
+  },
+  {
+    "name": "NOFX",
+    "genre": "Pop Punk",
+    "formedYear": 1983,
+    "debutYear": 1988,
+    "debutAlbum": "Liberal Animation"
+  },
+  {
+    "name": "The Offspring",
+    "genre": "Pop Punk",
+    "formedYear": 1984,
+    "debutYear": 1989,
+    "debutAlbum": "The Offspring"
+  },
+  {
+    "name": "Green Day",
+    "genre": "Pop Punk",
+    "formedYear": 1987,
+    "debutYear": 1990,
+    "debutAlbum": "39/Smooth"
+  },
+  {
+    "name": "Rancid",
+    "genre": "Pop Punk",
+    "formedYear": 1991,
+    "debutYear": 1993,
+    "debutAlbum": "Rancid"
+  },
+  {
+    "name": "blink-182",
+    "genre": "Pop Punk",
+    "formedYear": 1992,
+    "debutYear": 1995,
+    "debutAlbum": "Cheshire Cat"
+  },
+  {
+    "name": "Weezer",
+    "genre": "Pop Punk",
+    "formedYear": 1992,
+    "debutYear": 1994,
+    "debutAlbum": "Weezer (Blue Album)"
+  },
+  {
+    "name": "Jimmy Eat World",
+    "genre": "Pop Punk",
+    "formedYear": 1993,
+    "debutYear": 1994,
+    "debutAlbum": "Jimmy Eat World"
+  },
+  {
+    "name": "Goldfinger",
+    "genre": "Pop Punk",
+    "formedYear": 1994,
+    "debutYear": 1996,
+    "debutAlbum": "Goldfinger"
+  },
+  {
+    "name": "Bowling for Soup",
+    "genre": "Pop Punk",
+    "formedYear": 1994,
+    "debutYear": 1994,
+    "debutAlbum": "Bowling for Soup"
+  },
+  {
+    "name": "Good Charlotte",
+    "genre": "Pop Punk",
+    "formedYear": 1996,
+    "debutYear": 2000,
+    "debutAlbum": "Good Charlotte"
+  },
+  {
+    "name": "Sum 41",
+    "genre": "Pop Punk",
+    "formedYear": 1996,
+    "debutYear": 2001,
+    "debutAlbum": "All Killer No Filler"
+  },
+  {
+    "name": "New Found Glory",
+    "genre": "Pop Punk",
+    "formedYear": 1997,
+    "debutYear": 1999,
+    "debutAlbum": "Nothing Gold Can Stay"
+  },
+  {
+    "name": "Yellowcard",
+    "genre": "Pop Punk",
+    "formedYear": 1997,
+    "debutYear": 1997,
+    "debutAlbum": "Midget Tossing"
+  },
+  {
+    "name": "Simple Plan",
+    "genre": "Pop Punk",
+    "formedYear": 1999,
+    "debutYear": 2002,
+    "debutAlbum": "No Pads, No Helmets...Just Balls"
+  },
+  {
+    "name": "Taking Back Sunday",
+    "genre": "Pop Punk",
+    "formedYear": 1999,
+    "debutYear": 2002,
+    "debutAlbum": "Tell All Your Friends"
+  },
+  {
+    "name": "The All-American Rejects",
+    "genre": "Pop Punk",
+    "formedYear": 1999,
+    "debutYear": 2002,
+    "debutAlbum": "The All-American Rejects"
+  },
+  {
+    "name": "Brand New",
+    "genre": "Pop Punk",
+    "formedYear": 2000,
+    "debutYear": 2001,
+    "debutAlbum": "Your Favorite Weapon"
+  },
+  {
+    "name": "Fall Out Boy",
+    "genre": "Pop Punk",
+    "formedYear": 2001,
+    "debutYear": 2003,
+    "debutAlbum": "Take This to Your Grave"
+  },
+  {
+    "name": "My Chemical Romance",
+    "genre": "Pop Punk",
+    "formedYear": 2001,
+    "debutYear": 2002,
+    "debutAlbum": "I Brought You My Bullets..."
+  },
+  {
+    "name": "Avril Lavigne",
+    "genre": "Pop Punk",
+    "formedYear": 1999,
+    "debutYear": 2002,
+    "debutAlbum": "Let Go"
+  },
+  {
+    "name": "All Time Low",
+    "genre": "Pop Punk",
+    "formedYear": 2003,
+    "debutYear": 2005,
+    "debutAlbum": "The Party Scene"
+  },
+  {
+    "name": "A Day to Remember",
+    "genre": "Pop Punk",
+    "formedYear": 2003,
+    "debutYear": 2005,
+    "debutAlbum": "And Their Name Was Treason"
+  },
+  {
+    "name": "Paramore",
+    "genre": "Pop Punk",
+    "formedYear": 2004,
+    "debutYear": 2005,
+    "debutAlbum": "All We Know Is Falling"
+  },
+  {
+    "name": "Panic! at the Disco",
+    "genre": "Pop Punk",
+    "formedYear": 2004,
+    "debutYear": 2005,
+    "debutAlbum": "A Fever You Can't Sweat Out"
+  },
+  {
+    "name": "The Wonder Years",
+    "genre": "Pop Punk",
+    "formedYear": 2005,
+    "debutYear": 2007,
+    "debutAlbum": "Get Stoked on It!"
+  },
+  {
+    "name": "The Story So Far",
+    "genre": "Pop Punk",
+    "formedYear": 2007,
+    "debutYear": 2011,
+    "debutAlbum": "Under Soil and Dirt"
+  },
+  {
+    "name": "Neck Deep",
+    "genre": "Pop Punk",
+    "formedYear": 2012,
+    "debutYear": 2014,
+    "debutAlbum": "Wishful Thinking"
+  },
+  {
+    "name": "State Champs",
+    "genre": "Pop Punk",
+    "formedYear": 2010,
+    "debutYear": 2013,
+    "debutAlbum": "The Finer Things"
+  },
+  {
+    "name": "The Beatles",
+    "genre": "Rock",
+    "formedYear": 1960,
+    "debutYear": 1963,
+    "debutAlbum": "Please Please Me"
+  },
+  {
+    "name": "The Rolling Stones",
+    "genre": "Rock",
+    "formedYear": 1962,
+    "debutYear": 1964,
+    "debutAlbum": "The Rolling Stones"
+  },
+  {
+    "name": "The Who",
+    "genre": "Rock",
+    "formedYear": 1964,
+    "debutYear": 1965,
+    "debutAlbum": "My Generation"
+  },
+  {
+    "name": "The Kinks",
+    "genre": "Rock",
+    "formedYear": 1963,
+    "debutYear": 1964,
+    "debutAlbum": "Kinks"
+  },
+  {
+    "name": "Pink Floyd",
+    "genre": "Rock",
+    "formedYear": 1965,
+    "debutYear": 1967,
+    "debutAlbum": "The Piper at the Gates of Dawn"
+  },
+  {
+    "name": "The Doors",
+    "genre": "Rock",
+    "formedYear": 1965,
+    "debutYear": 1967,
+    "debutAlbum": "The Doors"
+  },
+  {
+    "name": "Jimi Hendrix",
+    "genre": "Rock",
+    "formedYear": 1966,
+    "debutYear": 1967,
+    "debutAlbum": "Are You Experienced"
+  },
+  {
+    "name": "Fleetwood Mac",
+    "genre": "Rock",
+    "formedYear": 1967,
+    "debutYear": 1968,
+    "debutAlbum": "Fleetwood Mac"
+  },
+  {
+    "name": "Led Zeppelin",
+    "genre": "Rock",
+    "formedYear": 1968,
+    "debutYear": 1969,
+    "debutAlbum": "Led Zeppelin"
+  },
+  {
+    "name": "Deep Purple",
+    "genre": "Rock",
+    "formedYear": 1968,
+    "debutYear": 1968,
+    "debutAlbum": "Shades of Deep Purple"
+  },
+  {
+    "name": "Rush",
+    "genre": "Rock",
+    "formedYear": 1968,
+    "debutYear": 1974,
+    "debutAlbum": "Rush"
+  },
+  {
+    "name": "ZZ Top",
+    "genre": "Rock",
+    "formedYear": 1969,
+    "debutYear": 1971,
+    "debutAlbum": "ZZ Top's First Album"
+  },
+  {
+    "name": "Aerosmith",
+    "genre": "Rock",
+    "formedYear": 1970,
+    "debutYear": 1973,
+    "debutAlbum": "Aerosmith"
+  },
+  {
+    "name": "Queen",
+    "genre": "Rock",
+    "formedYear": 1970,
+    "debutYear": 1973,
+    "debutAlbum": "Queen"
+  },
+  {
+    "name": "Eagles",
+    "genre": "Rock",
+    "formedYear": 1971,
+    "debutYear": 1972,
+    "debutAlbum": "Eagles"
+  },
+  {
+    "name": "Van Halen",
+    "genre": "Rock",
+    "formedYear": 1972,
+    "debutYear": 1978,
+    "debutAlbum": "Van Halen"
+  },
+  {
+    "name": "AC/DC",
+    "genre": "Rock",
+    "formedYear": 1973,
+    "debutYear": 1975,
+    "debutAlbum": "High Voltage"
+  },
+  {
+    "name": "Kiss",
+    "genre": "Rock",
+    "formedYear": 1973,
+    "debutYear": 1974,
+    "debutAlbum": "Kiss"
+  },
+  {
+    "name": "The Clash",
+    "genre": "Rock",
+    "formedYear": 1976,
+    "debutYear": 1977,
+    "debutAlbum": "The Clash"
+  },
+  {
+    "name": "U2",
+    "genre": "Rock",
+    "formedYear": 1976,
+    "debutYear": 1980,
+    "debutAlbum": "Boy"
+  },
+  {
+    "name": "The Cure",
+    "genre": "Rock",
+    "formedYear": 1978,
+    "debutYear": 1979,
+    "debutAlbum": "Three Imaginary Boys"
+  },
+  {
+    "name": "Dire Straits",
+    "genre": "Rock",
+    "formedYear": 1977,
+    "debutYear": 1978,
+    "debutAlbum": "Dire Straits"
+  },
+  {
+    "name": "The Police",
+    "genre": "Rock",
+    "formedYear": 1977,
+    "debutYear": 1978,
+    "debutAlbum": "Outlandos d'Amour"
+  },
+  {
+    "name": "R.E.M.",
+    "genre": "Rock",
+    "formedYear": 1980,
+    "debutYear": 1983,
+    "debutAlbum": "Murmur"
+  },
+  {
+    "name": "Red Hot Chili Peppers",
+    "genre": "Rock",
+    "formedYear": 1982,
+    "debutYear": 1984,
+    "debutAlbum": "The Red Hot Chili Peppers"
+  },
+  {
+    "name": "Bon Jovi",
+    "genre": "Rock",
+    "formedYear": 1983,
+    "debutYear": 1984,
+    "debutAlbum": "Bon Jovi"
+  },
+  {
+    "name": "Soundgarden",
+    "genre": "Rock",
+    "formedYear": 1984,
+    "debutYear": 1988,
+    "debutAlbum": "Ultramega OK"
+  },
+  {
+    "name": "Guns N' Roses",
+    "genre": "Rock",
+    "formedYear": 1985,
+    "debutYear": 1987,
+    "debutAlbum": "Appetite for Destruction"
+  },
+  {
+    "name": "Radiohead",
+    "genre": "Rock",
+    "formedYear": 1985,
+    "debutYear": 1993,
+    "debutAlbum": "Pablo Honey"
+  },
+  {
+    "name": "Pixies",
+    "genre": "Rock",
+    "formedYear": 1986,
+    "debutYear": 1988,
+    "debutAlbum": "Surfer Rosa"
+  },
+  {
+    "name": "Nirvana",
+    "genre": "Rock",
+    "formedYear": 1987,
+    "debutYear": 1989,
+    "debutAlbum": "Bleach"
+  },
+  {
+    "name": "Alice in Chains",
+    "genre": "Rock",
+    "formedYear": 1987,
+    "debutYear": 1990,
+    "debutAlbum": "Facelift"
+  },
+  {
+    "name": "The Smashing Pumpkins",
+    "genre": "Rock",
+    "formedYear": 1988,
+    "debutYear": 1991,
+    "debutAlbum": "Gish"
+  },
+  {
+    "name": "Pearl Jam",
+    "genre": "Rock",
+    "formedYear": 1990,
+    "debutYear": 1991,
+    "debutAlbum": "Ten"
+  },
+  {
+    "name": "Oasis",
+    "genre": "Rock",
+    "formedYear": 1991,
+    "debutYear": 1994,
+    "debutAlbum": "Definitely Maybe"
+  },
+  {
+    "name": "Rage Against the Machine",
+    "genre": "Rock",
+    "formedYear": 1991,
+    "debutYear": 1992,
+    "debutAlbum": "Rage Against the Machine"
+  },
+  {
+    "name": "Foo Fighters",
+    "genre": "Rock",
+    "formedYear": 1994,
+    "debutYear": 1995,
+    "debutAlbum": "Foo Fighters"
+  },
+  {
+    "name": "Muse",
+    "genre": "Rock",
+    "formedYear": 1994,
+    "debutYear": 1999,
+    "debutAlbum": "Showbiz"
+  },
+  {
+    "name": "Queens of the Stone Age",
+    "genre": "Rock",
+    "formedYear": 1996,
+    "debutYear": 1998,
+    "debutAlbum": "Queens of the Stone Age"
+  },
+  {
+    "name": "The White Stripes",
+    "genre": "Rock",
+    "formedYear": 1997,
+    "debutYear": 1999,
+    "debutAlbum": "The White Stripes"
+  },
+  {
+    "name": "The Strokes",
+    "genre": "Rock",
+    "formedYear": 1998,
+    "debutYear": 2001,
+    "debutAlbum": "Is This It"
+  },
+  {
+    "name": "The Black Keys",
+    "genre": "Rock",
+    "formedYear": 2001,
+    "debutYear": 2002,
+    "debutAlbum": "The Big Come Up"
+  },
+  {
+    "name": "Arctic Monkeys",
+    "genre": "Rock",
+    "formedYear": 2002,
+    "debutYear": 2006,
+    "debutAlbum": "Whatever People Say I Am..."
+  },
+  {
+    "name": "Black Sabbath",
+    "genre": "Metal",
+    "formedYear": 1968,
+    "debutYear": 1970,
+    "debutAlbum": "Black Sabbath"
+  },
+  {
+    "name": "Judas Priest",
+    "genre": "Metal",
+    "formedYear": 1969,
+    "debutYear": 1974,
+    "debutAlbum": "Rocka Rolla"
+  },
+  {
+    "name": "Motörhead",
+    "genre": "Metal",
+    "formedYear": 1975,
+    "debutYear": 1977,
+    "debutAlbum": "Motörhead"
+  },
+  {
+    "name": "Iron Maiden",
+    "genre": "Metal",
+    "formedYear": 1975,
+    "debutYear": 1980,
+    "debutAlbum": "Iron Maiden"
+  },
+  {
+    "name": "Accept",
+    "genre": "Metal",
+    "formedYear": 1976,
+    "debutYear": 1979,
+    "debutAlbum": "Accept"
+  },
+  {
+    "name": "Venom",
+    "genre": "Metal",
+    "formedYear": 1979,
+    "debutYear": 1981,
+    "debutAlbum": "Welcome to Hell"
+  },
+  {
+    "name": "Ozzy Osbourne",
+    "genre": "Metal",
+    "formedYear": 1979,
+    "debutYear": 1980,
+    "debutAlbum": "Blizzard of Ozz"
+  },
+  {
+    "name": "Metallica",
+    "genre": "Metal",
+    "formedYear": 1981,
+    "debutYear": 1983,
+    "debutAlbum": "Kill 'Em All"
+  },
+  {
+    "name": "Slayer",
+    "genre": "Metal",
+    "formedYear": 1981,
+    "debutYear": 1983,
+    "debutAlbum": "Show No Mercy"
+  },
+  {
+    "name": "Anthrax",
+    "genre": "Metal",
+    "formedYear": 1981,
+    "debutYear": 1984,
+    "debutAlbum": "Fistful of Metal"
+  },
+  {
+    "name": "Pantera",
+    "genre": "Metal",
+    "formedYear": 1981,
+    "debutYear": 1983,
+    "debutAlbum": "Metal Magic"
+  },
+  {
+    "name": "Mötley Crüe",
+    "genre": "Metal",
+    "formedYear": 1981,
+    "debutYear": 1981,
+    "debutAlbum": "Too Fast for Love"
+  },
+  {
+    "name": "Dio",
+    "genre": "Metal",
+    "formedYear": 1982,
+    "debutYear": 1983,
+    "debutAlbum": "Holy Diver"
+  },
+  {
+    "name": "Kreator",
+    "genre": "Metal",
+    "formedYear": 1982,
+    "debutYear": 1985,
+    "debutAlbum": "Endless Pain"
+  },
+  {
+    "name": "Megadeth",
+    "genre": "Metal",
+    "formedYear": 1983,
+    "debutYear": 1985,
+    "debutAlbum": "Killing Is My Business..."
+  },
+  {
+    "name": "Death",
+    "genre": "Metal",
+    "formedYear": 1983,
+    "debutYear": 1987,
+    "debutAlbum": "Scream Bloody Gore"
+  },
+  {
+    "name": "Bathory",
+    "genre": "Metal",
+    "formedYear": 1983,
+    "debutYear": 1984,
+    "debutAlbum": "Bathory"
+  },
+  {
+    "name": "Sepultura",
+    "genre": "Metal",
+    "formedYear": 1984,
+    "debutYear": 1986,
+    "debutAlbum": "Morbid Visions"
+  },
+  {
+    "name": "Mayhem",
+    "genre": "Metal",
+    "formedYear": 1984,
+    "debutYear": 1994,
+    "debutAlbum": "De Mysteriis Dom Sathanas"
+  },
+  {
+    "name": "Dream Theater",
+    "genre": "Metal",
+    "formedYear": 1985,
+    "debutYear": 1989,
+    "debutAlbum": "When Dream and Day Unite"
+  },
+  {
+    "name": "Meshuggah",
+    "genre": "Metal",
+    "formedYear": 1987,
+    "debutYear": 1991,
+    "debutAlbum": "Contradictions Collapse"
+  },
+  {
+    "name": "Cannibal Corpse",
+    "genre": "Metal",
+    "formedYear": 1988,
+    "debutYear": 1990,
+    "debutAlbum": "Eaten Back to Life"
+  },
+  {
+    "name": "Tool",
+    "genre": "Metal",
+    "formedYear": 1990,
+    "debutYear": 1993,
+    "debutAlbum": "Undertow"
+  },
+  {
+    "name": "Opeth",
+    "genre": "Metal",
+    "formedYear": 1990,
+    "debutYear": 1995,
+    "debutAlbum": "Orchid"
+  },
+  {
+    "name": "In Flames",
+    "genre": "Metal",
+    "formedYear": 1990,
+    "debutYear": 1994,
+    "debutAlbum": "Lunar Strain"
+  },
+  {
+    "name": "Emperor",
+    "genre": "Metal",
+    "formedYear": 1991,
+    "debutYear": 1994,
+    "debutAlbum": "In the Nightside Eclipse"
+  },
+  {
+    "name": "Rammstein",
+    "genre": "Metal",
+    "formedYear": 1994,
+    "debutYear": 1995,
+    "debutAlbum": "Herzeleid"
+  },
+  {
+    "name": "Lamb of God",
+    "genre": "Metal",
+    "formedYear": 1994,
+    "debutYear": 2000,
+    "debutAlbum": "New American Gospel"
+  },
+  {
+    "name": "Gojira",
+    "genre": "Metal",
+    "formedYear": 1996,
+    "debutYear": 2001,
+    "debutAlbum": "Terra Incognita"
+  },
+  {
+    "name": "Nightwish",
+    "genre": "Metal",
+    "formedYear": 1996,
+    "debutYear": 1997,
+    "debutAlbum": "Angels Fall First"
+  },
+  {
+    "name": "Bullet for My Valentine",
+    "genre": "Metal",
+    "formedYear": 1998,
+    "debutYear": 2005,
+    "debutAlbum": "The Poison"
+  },
+  {
+    "name": "Avenged Sevenfold",
+    "genre": "Metal",
+    "formedYear": 1999,
+    "debutYear": 2001,
+    "debutAlbum": "Sounding the Seventh Trumpet"
+  },
+  {
+    "name": "Killswitch Engage",
+    "genre": "Metal",
+    "formedYear": 1999,
+    "debutYear": 2000,
+    "debutAlbum": "Killswitch Engage"
+  },
+  {
+    "name": "Mastodon",
+    "genre": "Metal",
+    "formedYear": 2000,
+    "debutYear": 2002,
+    "debutAlbum": "Remission"
+  },
+  {
+    "name": "Faith No More",
+    "genre": "Nu-Metal",
+    "formedYear": 1979,
+    "debutYear": 1985,
+    "debutAlbum": "We Care a Lot"
+  },
+  {
+    "name": "Deftones",
+    "genre": "Nu-Metal",
+    "formedYear": 1988,
+    "debutYear": 1995,
+    "debutAlbum": "Adrenaline"
+  },
+  {
+    "name": "Incubus",
+    "genre": "Nu-Metal",
+    "formedYear": 1991,
+    "debutYear": 1995,
+    "debutAlbum": "Fungus Amongus"
+  },
+  {
+    "name": "Machine Head",
+    "genre": "Nu-Metal",
+    "formedYear": 1991,
+    "debutYear": 1994,
+    "debutAlbum": "Burn My Eyes"
+  },
+  {
+    "name": "P.O.D.",
+    "genre": "Nu-Metal",
+    "formedYear": 1992,
+    "debutYear": 1994,
+    "debutAlbum": "Snuff the Punk"
+  },
+  {
+    "name": "Korn",
+    "genre": "Nu-Metal",
+    "formedYear": 1993,
+    "debutYear": 1994,
+    "debutAlbum": "Korn"
+  },
+  {
+    "name": "Papa Roach",
+    "genre": "Nu-Metal",
+    "formedYear": 1993,
+    "debutYear": 1997,
+    "debutAlbum": "Old Friends from Young Years"
+  },
+  {
+    "name": "Coal Chamber",
+    "genre": "Nu-Metal",
+    "formedYear": 1993,
+    "debutYear": 1997,
+    "debutAlbum": "Coal Chamber"
+  },
+  {
+    "name": "System of a Down",
+    "genre": "Nu-Metal",
+    "formedYear": 1994,
+    "debutYear": 1998,
+    "debutAlbum": "System of a Down"
+  },
+  {
+    "name": "Limp Bizkit",
+    "genre": "Nu-Metal",
+    "formedYear": 1994,
+    "debutYear": 1997,
+    "debutAlbum": "Three Dollar Bill, Y'all$"
+  },
+  {
+    "name": "Disturbed",
+    "genre": "Nu-Metal",
+    "formedYear": 1994,
+    "debutYear": 2000,
+    "debutAlbum": "The Sickness"
+  },
+  {
+    "name": "Static-X",
+    "genre": "Nu-Metal",
+    "formedYear": 1994,
+    "debutYear": 1999,
+    "debutAlbum": "Wisconsin Death Trip"
+  },
+  {
+    "name": "Sevendust",
+    "genre": "Nu-Metal",
+    "formedYear": 1994,
+    "debutYear": 1997,
+    "debutAlbum": "Sevendust"
+  },
+  {
+    "name": "Slipknot",
+    "genre": "Nu-Metal",
+    "formedYear": 1995,
+    "debutYear": 1999,
+    "debutAlbum": "Slipknot"
+  },
+  {
+    "name": "Staind",
+    "genre": "Nu-Metal",
+    "formedYear": 1995,
+    "debutYear": 1996,
+    "debutAlbum": "Tormented"
+  },
+  {
+    "name": "Chevelle",
+    "genre": "Nu-Metal",
+    "formedYear": 1995,
+    "debutYear": 1999,
+    "debutAlbum": "Point #1"
+  },
+  {
+    "name": "Evanescence",
+    "genre": "Nu-Metal",
+    "formedYear": 1995,
+    "debutYear": 2003,
+    "debutAlbum": "Fallen"
+  },
+  {
+    "name": "Linkin Park",
+    "genre": "Nu-Metal",
+    "formedYear": 1996,
+    "debutYear": 2000,
+    "debutAlbum": "Hybrid Theory"
+  },
+  {
+    "name": "Mudvayne",
+    "genre": "Nu-Metal",
+    "formedYear": 1996,
+    "debutYear": 2000,
+    "debutAlbum": "L.D. 50"
+  },
+  {
+    "name": "Kittie",
+    "genre": "Nu-Metal",
+    "formedYear": 1996,
+    "debutYear": 2000,
+    "debutAlbum": "Spit"
+  },
+  {
+    "name": "Soulfly",
+    "genre": "Nu-Metal",
+    "formedYear": 1997,
+    "debutYear": 1998,
+    "debutAlbum": "Soulfly"
+  },
+  {
+    "name": "Drowning Pool",
+    "genre": "Nu-Metal",
+    "formedYear": 1997,
+    "debutYear": 2001,
+    "debutAlbum": "Sinner"
+  },
+  {
+    "name": "Nonpoint",
+    "genre": "Nu-Metal",
+    "formedYear": 1997,
+    "debutYear": 2000,
+    "debutAlbum": "Statement"
+  },
+  {
+    "name": "Ill Niño",
+    "genre": "Nu-Metal",
+    "formedYear": 1998,
+    "debutYear": 2001,
+    "debutAlbum": "Revolution Revolución"
+  }
+]

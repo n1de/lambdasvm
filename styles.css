@@ -812,6 +812,35 @@ html, body {
   color: var(--text);
 }
 
+.lambda-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0%,
+    var(--accent) var(--pct, 59%),
+    var(--border) var(--pct, 59%),
+    var(--border) 100%
+  );
+  outline: none;
+  margin: 12px 0 4px;
+}
+
+.lambda-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 24%, transparent);
+  cursor: pointer;
+}
+
 .hidden {
   display: none !important;
 }

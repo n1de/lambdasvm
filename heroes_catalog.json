@@ -1,0 +1,854 @@
+{
+  "dota2": [
+    {
+      "name": "Abaddon",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/abaddon.png"
+    },
+    {
+      "name": "Alchemist",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/alchemist.png"
+    },
+    {
+      "name": "Ancient Apparition",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/ancient_apparition.png"
+    },
+    {
+      "name": "Anti-Mage",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/antimage.png"
+    },
+    {
+      "name": "Arc Warden",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/arc_warden.png"
+    },
+    {
+      "name": "Axe",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/axe.png"
+    },
+    {
+      "name": "Bane",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/bane.png"
+    },
+    {
+      "name": "Batrider",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/batrider.png"
+    },
+    {
+      "name": "Beastmaster",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/beastmaster.png"
+    },
+    {
+      "name": "Bex & Bogg",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/bex.png"
+    },
+    {
+      "name": "Bloodseeker",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/bloodseeker.png"
+    },
+    {
+      "name": "Bounty Hunter",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/bounty_hunter.png"
+    },
+    {
+      "name": "Brewmaster",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/brewmaster.png"
+    },
+    {
+      "name": "Bristleback",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/bristleback.png"
+    },
+    {
+      "name": "Broodmother",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/broodmother.png"
+    },
+    {
+      "name": "Centaur Warrunner",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/centaur.png"
+    },
+    {
+      "name": "Chaos Knight",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/chaos_knight.png"
+    },
+    {
+      "name": "Chen",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/chen.png"
+    },
+    {
+      "name": "Clinkz",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/clinkz.png"
+    },
+    {
+      "name": "Clockwerk",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/rattletrap.png"
+    },
+    {
+      "name": "Crystal Maiden",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/crystal_maiden.png"
+    },
+    {
+      "name": "Dark Seer",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/dark_seer.png"
+    },
+    {
+      "name": "Dark Willow",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/dark_willow.png"
+    },
+    {
+      "name": "Dawnbreaker",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/dawnbreaker.png"
+    },
+    {
+      "name": "Dazzle",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/dazzle.png"
+    },
+    {
+      "name": "Death Prophet",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/death_prophet.png"
+    },
+    {
+      "name": "Disruptor",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/disruptor.png"
+    },
+    {
+      "name": "Doom",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/doom_bringer.png"
+    },
+    {
+      "name": "Dragon Knight",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/dragon_knight.png"
+    },
+    {
+      "name": "Drow Ranger",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/drow_ranger.png"
+    },
+    {
+      "name": "Earth Spirit",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/earth_spirit.png"
+    },
+    {
+      "name": "Earthshaker",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/earthshaker.png"
+    },
+    {
+      "name": "Elder Titan",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/elder_titan.png"
+    },
+    {
+      "name": "Ember Spirit",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/ember_spirit.png"
+    },
+    {
+      "name": "Enchantress",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/enchantress.png"
+    },
+    {
+      "name": "Enigma",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/enigma.png"
+    },
+    {
+      "name": "Faceless Void",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/faceless_void.png"
+    },
+    {
+      "name": "Grimstroke",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/grimstroke.png"
+    },
+    {
+      "name": "Gyrocopter",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/gyrocopter.png"
+    },
+    {
+      "name": "Hoodwink",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/hoodwink.png"
+    },
+    {
+      "name": "Huskar",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/huskar.png"
+    },
+    {
+      "name": "Invoker",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/invoker.png"
+    },
+    {
+      "name": "Io",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/wisp.png"
+    },
+    {
+      "name": "Jakiro",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/jakiro.png"
+    },
+    {
+      "name": "Juggernaut",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/juggernaut.png"
+    },
+    {
+      "name": "Keeper of the Light",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/keeper_of_the_light.png"
+    },
+    {
+      "name": "Kez",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/kez.png"
+    },
+    {
+      "name": "Kunkka",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/kunkka.png"
+    },
+    {
+      "name": "Largo",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/largo.png"
+    },
+    {
+      "name": "Legion Commander",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/legion_commander.png"
+    },
+    {
+      "name": "Leshrac",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/leshrac.png"
+    },
+    {
+      "name": "Lich",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/lich.png"
+    },
+    {
+      "name": "Lifestealer",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/life_stealer.png"
+    },
+    {
+      "name": "Lina",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/lina.png"
+    },
+    {
+      "name": "Lion",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/lion.png"
+    },
+    {
+      "name": "Lone Druid",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/lone_druid.png"
+    },
+    {
+      "name": "Luna",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/luna.png"
+    },
+    {
+      "name": "Lycan",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/lycan.png"
+    },
+    {
+      "name": "Magnus",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/magnataur.png"
+    },
+    {
+      "name": "Marci",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/marci.png"
+    },
+    {
+      "name": "Mars",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/mars.png"
+    },
+    {
+      "name": "Medusa",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/medusa.png"
+    },
+    {
+      "name": "Meepo",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/meepo.png"
+    },
+    {
+      "name": "Mirana",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/mirana.png"
+    },
+    {
+      "name": "Monkey King",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/monkey_king.png"
+    },
+    {
+      "name": "Morphling",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/morphling.png"
+    },
+    {
+      "name": "Muerta",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/muerta.png"
+    },
+    {
+      "name": "Naga Siren",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/naga_siren.png"
+    },
+    {
+      "name": "Nature's Prophet",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/furion.png"
+    },
+    {
+      "name": "Necrophos",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/necrolyte.png"
+    },
+    {
+      "name": "Night Stalker",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/night_stalker.png"
+    },
+    {
+      "name": "Nyx Assassin",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/nyx_assassin.png"
+    },
+    {
+      "name": "Ogre Magi",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/ogre_magi.png"
+    },
+    {
+      "name": "Omniknight",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/omniknight.png"
+    },
+    {
+      "name": "Oracle",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/oracle.png"
+    },
+    {
+      "name": "Outworld Destroyer",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/obsidian_destroyer.png"
+    },
+    {
+      "name": "Pangolier",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/pangolier.png"
+    },
+    {
+      "name": "Phantom Assassin",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/phantom_assassin.png"
+    },
+    {
+      "name": "Phantom Lancer",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/phantom_lancer.png"
+    },
+    {
+      "name": "Phoenix",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/phoenix.png"
+    },
+    {
+      "name": "Primal Beast",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/primal_beast.png"
+    },
+    {
+      "name": "Puck",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/puck.png"
+    },
+    {
+      "name": "Pudge",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/pudge.png"
+    },
+    {
+      "name": "Pugna",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/pugna.png"
+    },
+    {
+      "name": "Queen of Pain",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/queenofpain.png"
+    },
+    {
+      "name": "Razor",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/razor.png"
+    },
+    {
+      "name": "Riki",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/riki.png"
+    },
+    {
+      "name": "Ringmaster",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/ringmaster.png"
+    },
+    {
+      "name": "Rubick",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/rubick.png"
+    },
+    {
+      "name": "Sand King",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/sand_king.png"
+    },
+    {
+      "name": "Shadow Demon",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/shadow_demon.png"
+    },
+    {
+      "name": "Shadow Fiend",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/nevermore.png"
+    },
+    {
+      "name": "Shadow Shaman",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/shadow_shaman.png"
+    },
+    {
+      "name": "Silencer",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/silencer.png"
+    },
+    {
+      "name": "Skywrath Mage",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/skywrath_mage.png"
+    },
+    {
+      "name": "Slardar",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/slardar.png"
+    },
+    {
+      "name": "Slark",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/slark.png"
+    },
+    {
+      "name": "Snapfire",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/snapfire.png"
+    },
+    {
+      "name": "Sniper",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/sniper.png"
+    },
+    {
+      "name": "Spectre",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/spectre.png"
+    },
+    {
+      "name": "Spirit Breaker",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/spirit_breaker.png"
+    },
+    {
+      "name": "Storm Spirit",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/storm_spirit.png"
+    },
+    {
+      "name": "Sven",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/sven.png"
+    },
+    {
+      "name": "Techies",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/techies.png"
+    },
+    {
+      "name": "Templar Assassin",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/templar_assassin.png"
+    },
+    {
+      "name": "Terrorblade",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/terrorblade.png"
+    },
+    {
+      "name": "Tidehunter",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/tidehunter.png"
+    },
+    {
+      "name": "Timbersaw",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/shredder.png"
+    },
+    {
+      "name": "Tinker",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/tinker.png"
+    },
+    {
+      "name": "Tiny",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/tiny.png"
+    },
+    {
+      "name": "Treant Protector",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/treant.png"
+    },
+    {
+      "name": "Troll Warlord",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/troll_warlord.png"
+    },
+    {
+      "name": "Tusk",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/tusk.png"
+    },
+    {
+      "name": "Underlord",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/abyssal_underlord.png"
+    },
+    {
+      "name": "Undying",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/undying.png"
+    },
+    {
+      "name": "Ursa",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/ursa.png"
+    },
+    {
+      "name": "Vengeful Spirit",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/vengefulspirit.png"
+    },
+    {
+      "name": "Venomancer",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/venomancer.png"
+    },
+    {
+      "name": "Viper",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/viper.png"
+    },
+    {
+      "name": "Visage",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/visage.png"
+    },
+    {
+      "name": "Void Spirit",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/void_spirit.png"
+    },
+    {
+      "name": "Warlock",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/warlock.png"
+    },
+    {
+      "name": "Weaver",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/weaver.png"
+    },
+    {
+      "name": "Windranger",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/windrunner.png"
+    },
+    {
+      "name": "Winter Wyvern",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/winter_wyvern.png"
+    },
+    {
+      "name": "Witch Doctor",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/witch_doctor.png"
+    },
+    {
+      "name": "Wraith King",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/skeleton_king.png"
+    },
+    {
+      "name": "Zeus",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/zuus.png"
+    }
+  ],
+  "brawlStars": [
+    {
+      "name": "8-Bit",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000027.png"
+    },
+    {
+      "name": "Amber",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000040.png"
+    },
+    {
+      "name": "Angelo",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000079.png"
+    },
+    {
+      "name": "Ash",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000051.png"
+    },
+    {
+      "name": "Barley",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000006.png"
+    },
+    {
+      "name": "Bea",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000029.png"
+    },
+    {
+      "name": "Belle",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000046.png"
+    },
+    {
+      "name": "Berry",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000082.png"
+    },
+    {
+      "name": "Bibi",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000026.png"
+    },
+    {
+      "name": "Bo",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000014.png"
+    },
+    {
+      "name": "Bonnie",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000058.png"
+    },
+    {
+      "name": "Brock",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000003.png"
+    },
+    {
+      "name": "Bull",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000002.png"
+    },
+    {
+      "name": "Buster",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000062.png"
+    },
+    {
+      "name": "Buzz",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000049.png"
+    },
+    {
+      "name": "Byron",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000042.png"
+    },
+    {
+      "name": "Carl",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000025.png"
+    },
+    {
+      "name": "Charlie",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000074.png"
+    },
+    {
+      "name": "Chester",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000063.png"
+    },
+    {
+      "name": "Chuck",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000073.png"
+    },
+    {
+      "name": "Clancy",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000083.png"
+    },
+    {
+      "name": "Colette",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000039.png"
+    },
+    {
+      "name": "Colt",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000001.png"
+    },
+    {
+      "name": "Cordelius",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000070.png"
+    },
+    {
+      "name": "Crow",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000012.png"
+    },
+    {
+      "name": "Darryl",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000018.png"
+    },
+    {
+      "name": "Doug",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000071.png"
+    },
+    {
+      "name": "Draco",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000080.png"
+    },
+    {
+      "name": "Dynamike",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000009.png"
+    },
+    {
+      "name": "Edgar",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000043.png"
+    },
+    {
+      "name": "El Primo",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000010.png"
+    },
+    {
+      "name": "Emz",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000030.png"
+    },
+    {
+      "name": "Eve",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000056.png"
+    },
+    {
+      "name": "Fang",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000054.png"
+    },
+    {
+      "name": "Frank",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000020.png"
+    },
+    {
+      "name": "Gale",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000035.png"
+    },
+    {
+      "name": "Gene",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000021.png"
+    },
+    {
+      "name": "Gray",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000064.png"
+    },
+    {
+      "name": "Griff",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000050.png"
+    },
+    {
+      "name": "Grom",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000048.png"
+    },
+    {
+      "name": "Gus",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000061.png"
+    },
+    {
+      "name": "Hank",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000069.png"
+    },
+    {
+      "name": "Jacky",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000034.png"
+    },
+    {
+      "name": "Janet",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000057.png"
+    },
+    {
+      "name": "Jessie",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000007.png"
+    },
+    {
+      "name": "Kenji",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000085.png"
+    },
+    {
+      "name": "Kit",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000076.png"
+    },
+    {
+      "name": "Larry & Lawrie",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000077.png"
+    },
+    {
+      "name": "Leon",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000023.png"
+    },
+    {
+      "name": "Lily",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000081.png"
+    },
+    {
+      "name": "Lola",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000053.png"
+    },
+    {
+      "name": "Lou",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000041.png"
+    },
+    {
+      "name": "Maisie",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000068.png"
+    },
+    {
+      "name": "Mandy",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000065.png"
+    },
+    {
+      "name": "Max",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000032.png"
+    },
+    {
+      "name": "Meg",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000052.png"
+    },
+    {
+      "name": "Melodie",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000078.png"
+    },
+    {
+      "name": "Mico",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000075.png"
+    },
+    {
+      "name": "Moe",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000084.png"
+    },
+    {
+      "name": "Mortis",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000011.png"
+    },
+    {
+      "name": "Mr. P",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000031.png"
+    },
+    {
+      "name": "Nani",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000036.png"
+    },
+    {
+      "name": "Nita",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000008.png"
+    },
+    {
+      "name": "Otis",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000059.png"
+    },
+    {
+      "name": "Pam",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000016.png"
+    },
+    {
+      "name": "Pearl",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000072.png"
+    },
+    {
+      "name": "Penny",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000019.png"
+    },
+    {
+      "name": "Piper",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000015.png"
+    },
+    {
+      "name": "Poco",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000013.png"
+    },
+    {
+      "name": "R-T",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000066.png"
+    },
+    {
+      "name": "Rico",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000004.png"
+    },
+    {
+      "name": "Rosa",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000024.png"
+    },
+    {
+      "name": "Ruffs",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000044.png"
+    },
+    {
+      "name": "Sam",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000060.png"
+    },
+    {
+      "name": "Sandy",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000028.png"
+    },
+    {
+      "name": "Shelly",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000000.png"
+    },
+    {
+      "name": "Spike",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000005.png"
+    },
+    {
+      "name": "Sprout",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000037.png"
+    },
+    {
+      "name": "Squeak",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000047.png"
+    },
+    {
+      "name": "Stu",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000045.png"
+    },
+    {
+      "name": "Surge",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000038.png"
+    },
+    {
+      "name": "Tara",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000017.png"
+    },
+    {
+      "name": "Tick",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000022.png"
+    },
+    {
+      "name": "Willow",
+      "imageUrl": "https://cdn.brawlify.com/brawlers/borderless/16000067.png"
+    }
+  ]
+}

@@ -10,7 +10,7 @@
   <title>ΛСВМ</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="./styles.css?v=20261225d" />
+  <link rel="stylesheet" href="./styles.css?v=20261225g" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -68,6 +68,11 @@
             </button>
           </div>
 
+          <button id="btnMusicGoYear" class="tile-btn" style="width:100%;flex-direction:row;gap:10px;">
+            <span class="tile-icon">📅</span>
+            <span class="tile-label">Вгадай рік гурту</span>
+          </button>
+
           <div class="card stack-sm">
             <label class="field-label" for="playerNameInput">Нік у Музиці (окремий, зберігається)</label>
             <input id="playerNameInput" class="input" type="text" placeholder="Ігровий нік" maxlength="24" />
@@ -111,6 +116,112 @@
             <button id="btnPlaylistDetailBack" class="btn btn-ghost btn-sm">← Назад</button>
           </div>
           <div id="playlistDetailList" class="stack-sm"></div>
+        </div>
+
+        <!-- Music Band Year Sub-Game (Online Lobby + Solo + Λ Line Slider) -->
+        <div id="musicYearPanel" class="stack hidden">
+          <div class="row-between">
+            <h2 class="title-lg accent">📅 Вгадай рік</h2>
+            <button id="btnYearBack" class="btn btn-ghost btn-sm">← Назад</button>
+          </div>
+
+          <!-- Hub: Join | Host | Solo -->
+          <div id="yearHubBox" class="stack">
+            <div class="tile-grid-2x2">
+              <button id="btnYearGoJoin" class="tile-btn">
+                <span class="tile-icon">🚪</span>
+                <span class="tile-label">Увійти</span>
+              </button>
+              <button id="btnYearGoHost" class="tile-btn tile-accent">
+                <span class="tile-icon">🎙️</span>
+                <span class="tile-label">Створити</span>
+              </button>
+            </div>
+            <button id="btnYearGoSolo" class="tile-btn" style="width:100%;flex-direction:row;gap:10px;">
+              <span class="tile-icon">🎧</span>
+              <span class="tile-label">Соло</span>
+            </button>
+          </div>
+
+          <!-- Join Room -->
+          <div id="yearJoinBox" class="card stack-sm hidden">
+            <label class="field-label" for="yearRoomCodeInput">Код кімнати</label>
+            <div class="row">
+              <input id="yearRoomCodeInput" class="input code-input" type="text" placeholder="HUL7" maxlength="4" autocomplete="off" />
+              <button id="btnYearJoinRoom" class="btn btn-primary">Увійти</button>
+            </div>
+          </div>
+
+          <!-- Lobby (Host / Guest / Solo) -->
+          <div id="yearLobbyBox" class="stack hidden">
+            <div class="card card-accent stack-sm">
+              <div class="row-between">
+                <div>
+                  <span id="yearLobbyLabel" class="label-small">КОД КІМНАТИ</span>
+                  <div id="yearLobbyCode" class="big-code">----</div>
+                </div>
+                <button id="btnYearLeave" class="btn btn-ghost btn-sm">Вийти</button>
+              </div>
+              <div id="yearHostControls" class="stack-sm">
+                <select id="yearGenreSelect" class="input">
+                  <option value="Усі">Усі жанри</option>
+                  <option value="Pop Punk">Pop Punk</option>
+                  <option value="Rock">Rock</option>
+                  <option value="Metal">Metal</option>
+                  <option value="Nu-Metal">Nu-Metal</option>
+                </select>
+                <div class="row">
+                  <select id="yearModeSelect" class="input">
+                    <option value="MIX">Мікс</option>
+                    <option value="FORMED">Заснування</option>
+                    <option value="DEBUT">Дебют</option>
+                    <option value="ALBUMS">Альбоми</option>
+                  </select>
+                  <input id="yearRoundsInput" class="input" type="number" min="3" max="30" value="8" />
+                </div>
+                <button id="btnYearStart" class="btn btn-primary btn-lg">▶ ПОЧАТИ</button>
+              </div>
+              <p id="yearGuestWait" class="muted hidden">Чекаємо, поки Хост запустить…</p>
+            </div>
+
+            <div class="card stack-sm">
+              <h3 class="card-title">Гравці</h3>
+              <div id="yearLobbyPlayers" class="stack-sm"></div>
+            </div>
+          </div>
+
+          <!-- Playing (Simultaneous + Λ Line Slider) -->
+          <div id="yearPlayBox" class="card stack-sm hidden center">
+            <div class="row-between">
+              <span id="yearMetaLabel" class="label-small">РАУНД 1 / 8</span>
+              <strong id="yearTimer" class="timer-big" style="font-size:24px;">25с</strong>
+            </div>
+            <img id="yearArtworkImg" class="artwork hidden" style="width:128px;height:128px;border-radius:16px;margin:6px auto;" alt="" />
+            <h3 id="yearBandName" class="title-lg accent" style="font-size:26px;margin:6px 0;">—</h3>
+            <p id="yearQuestionSub" class="muted">—</p>
+
+            <div class="row-between" style="margin-top:8px;">
+              <button id="btnYearDec" class="btn btn-secondary btn-sm">−1</button>
+              <div id="yearSliderValue" class="big-code" style="font-size:40px;">1995</div>
+              <button id="btnYearInc" class="btn btn-secondary btn-sm">+1</button>
+            </div>
+            <input id="yearRangeSlider" class="lambda-slider" type="range" min="1950" max="2026" value="1995" />
+            <div class="row-between muted" style="font-size:11px;">
+              <span>1950</span><span>1990</span><span>2026</span>
+            </div>
+
+            <button id="btnYearSubmit" class="btn btn-primary btn-lg">✓ ПІДТВЕРДИТИ 1995</button>
+            <p id="yearSubmittedHint" class="muted hidden">Чекаємо інших гравців…</p>
+          </div>
+
+          <!-- Reveal -->
+          <div id="yearRevealBox" class="card stack-sm hidden center">
+            <h3 id="yearRevealBand" class="title-lg">—</h3>
+            <div id="yearRevealAnswer" class="big-code">—</div>
+            <p id="yearRevealSub" class="muted"></p>
+            <div id="yearRevealScores" class="stack-sm" style="text-align:left;"></div>
+            <button id="btnYearNext" class="btn btn-primary btn-lg hidden">ДАЛІ →</button>
+          </div>
         </div>
 
         <!-- Music Lobby View (Guest + Host + Solo) -->
@@ -188,6 +299,15 @@
             <button id="btnSubmitFreeText" class="btn btn-primary btn-lg">ВІДПОВІСТИ</button>
           </div>
 
+          <div id="playLiveGuessCard" class="card hidden" style="border-color:var(--success);">
+            <div class="reveal-header">
+              <img id="playLiveArtwork" class="artwork hidden" alt="" />
+              <div class="stack-sm" style="gap:4px;">
+                <div id="playLiveArtist" class="title-md">○ Виконавець: ?</div>
+                <div id="playLiveTitle" class="title-md">○ Назва: ?</div>
+              </div>
+            </div>
+          </div>
           <div id="playFeedback" class="feedback-banner hidden"></div>
           <button id="btnVoteSkip" class="btn btn-ghost">⏭ Скіп (0/1)</button>
         </div>
@@ -279,6 +399,7 @@
           <button class="sub-pill active" data-fun="funWheelPanel">🎡 Колесо</button>
           <button class="sub-pill" data-fun="funCoinPanel">🪙 Монетка</button>
           <button class="sub-pill" data-fun="funImposterPanel">🕵️ Імпостер</button>
+          <button class="sub-pill" data-fun="funHeroesPanel">⚔️ Герої</button>
         </div>
 
         <!-- Wheel of Fortune -->
@@ -342,6 +463,38 @@
             <button id="btnImpShowAnswer" class="btn btn-secondary">Показати картку</button>
             <div id="impAnswerBox" class="wheel-winner hidden"></div>
             <button id="btnImpReset" class="btn btn-primary btn-lg">НОВА ГРА</button>
+          </div>
+        </div>
+
+        <!-- Guess the Hero (Dota 2 + Brawl Stars) -->
+        <div id="funHeroesPanel" class="stack hidden">
+          <div id="heroSetupBox" class="card stack-sm">
+            <h3 class="card-title accent">Вгадай героя</h3>
+            <div class="sub-pill-row">
+              <button id="btnHeroUniDota" class="sub-pill active">Dota 2</button>
+              <button id="btnHeroUniBrawl" class="sub-pill">Brawl Stars</button>
+            </div>
+            <button id="btnHeroStart" class="btn btn-primary btn-lg">▶ ПОЧАТИ (60с)</button>
+          </div>
+
+          <div id="heroPlayBox" class="card stack-sm hidden center">
+            <div class="row-between">
+              <button id="btnHeroStop" class="btn btn-ghost btn-sm">Стоп</button>
+              <strong id="heroTimer" class="timer-big" style="font-size:24px;">60с</strong>
+              <strong id="heroScore" style="color:var(--success);">✅ 0</strong>
+            </div>
+            <img id="heroPortrait" src="" alt="" style="width:190px;height:190px;object-fit:cover;border-radius:18px;margin:8px auto;background:var(--surface-2);" />
+            <h3 id="heroName" class="title-lg" style="font-size:26px;margin:4px 0;">—</h3>
+            <div class="row">
+              <button id="btnHeroSkip" class="btn btn-secondary btn-lg">⏭ ПРОПУСК</button>
+              <button id="btnHeroHit" class="btn btn-primary btn-lg">✅ ВГАДАВ</button>
+            </div>
+          </div>
+
+          <div id="heroSummaryBox" class="card stack-sm hidden">
+            <h3 id="heroSummaryTitle" class="title-lg accent">Вгадано: 0</h3>
+            <div id="heroSummaryList" class="stack-sm"></div>
+            <button id="btnHeroAgain" class="btn btn-primary btn-lg">ЩЕ РАЗ</button>
           </div>
         </div>
       </section>
@@ -481,6 +634,6 @@
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./config.js"></script>
-  <script src="./app.js?v=20261225d"></script>
+  <script src="./app.js?v=20261225g"></script>
 </body>
 </html>

@@ -1,0 +1,698 @@
+[
+  {
+    "artist": "Green Day",
+    "album": "Dookie",
+    "year": 1994,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "Green Day",
+    "album": "American Idiot",
+    "year": 2004,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "Green Day",
+    "album": "Nimrod",
+    "year": 1997,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "blink-182",
+    "album": "Enema of the State",
+    "year": 1999,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "blink-182",
+    "album": "Take Off Your Pants and Jacket",
+    "year": 2001,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "blink-182",
+    "album": "Dude Ranch",
+    "year": 1997,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "The Offspring",
+    "album": "Smash",
+    "year": 1994,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "The Offspring",
+    "album": "Americana",
+    "year": 1998,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "Sum 41",
+    "album": "All Killer No Filler",
+    "year": 2001,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "Sum 41",
+    "album": "Does This Look Infected?",
+    "year": 2002,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "Sum 41",
+    "album": "Chuck",
+    "year": 2004,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "Good Charlotte",
+    "album": "The Young and the Hopeless",
+    "year": 2002,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "Simple Plan",
+    "album": "No Pads, No Helmets...Just Balls",
+    "year": 2002,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "Simple Plan",
+    "album": "Still Not Getting Any...",
+    "year": 2004,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "Fall Out Boy",
+    "album": "From Under the Cork Tree",
+    "year": 2005,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "Fall Out Boy",
+    "album": "Infinity on High",
+    "year": 2007,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "My Chemical Romance",
+    "album": "Three Cheers for Sweet Revenge",
+    "year": 2004,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "My Chemical Romance",
+    "album": "The Black Parade",
+    "year": 2006,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "Paramore",
+    "album": "Riot!",
+    "year": 2007,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "Paramore",
+    "album": "Brand New Eyes",
+    "year": 2009,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "Avril Lavigne",
+    "album": "Let Go",
+    "year": 2002,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "Avril Lavigne",
+    "album": "Under My Skin",
+    "year": 2004,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "Yellowcard",
+    "album": "Ocean Avenue",
+    "year": 2003,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "Jimmy Eat World",
+    "album": "Bleed American",
+    "year": 2001,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "New Found Glory",
+    "album": "Sticks and Stones",
+    "year": 2002,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "All Time Low",
+    "album": "So Wrong, It's Right",
+    "year": 2007,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "A Day to Remember",
+    "album": "Homesick",
+    "year": 2009,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "Neck Deep",
+    "album": "Life's Not Out to Get You",
+    "year": 2015,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "Rancid",
+    "album": "...And Out Come the Wolves",
+    "year": 1995,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "Ramones",
+    "album": "Rocket to Russia",
+    "year": 1977,
+    "genre": "Pop Punk"
+  },
+  {
+    "artist": "Nirvana",
+    "album": "Nevermind",
+    "year": 1991,
+    "genre": "Rock"
+  },
+  {
+    "artist": "Nirvana",
+    "album": "In Utero",
+    "year": 1993,
+    "genre": "Rock"
+  },
+  {
+    "artist": "Queen",
+    "album": "A Night at the Opera",
+    "year": 1975,
+    "genre": "Rock"
+  },
+  {
+    "artist": "Led Zeppelin",
+    "album": "Led Zeppelin IV",
+    "year": 1971,
+    "genre": "Rock"
+  },
+  {
+    "artist": "Pink Floyd",
+    "album": "The Dark Side of the Moon",
+    "year": 1973,
+    "genre": "Rock"
+  },
+  {
+    "artist": "Pink Floyd",
+    "album": "The Wall",
+    "year": 1979,
+    "genre": "Rock"
+  },
+  {
+    "artist": "AC/DC",
+    "album": "Back in Black",
+    "year": 1980,
+    "genre": "Rock"
+  },
+  {
+    "artist": "AC/DC",
+    "album": "Highway to Hell",
+    "year": 1979,
+    "genre": "Rock"
+  },
+  {
+    "artist": "Guns N' Roses",
+    "album": "Appetite for Destruction",
+    "year": 1987,
+    "genre": "Rock"
+  },
+  {
+    "artist": "Guns N' Roses",
+    "album": "Use Your Illusion I",
+    "year": 1991,
+    "genre": "Rock"
+  },
+  {
+    "artist": "The Beatles",
+    "album": "Abbey Road",
+    "year": 1969,
+    "genre": "Rock"
+  },
+  {
+    "artist": "The Beatles",
+    "album": "Sgt. Pepper's Lonely Hearts Club Band",
+    "year": 1967,
+    "genre": "Rock"
+  },
+  {
+    "artist": "The Rolling Stones",
+    "album": "Sticky Fingers",
+    "year": 1971,
+    "genre": "Rock"
+  },
+  {
+    "artist": "Fleetwood Mac",
+    "album": "Rumours",
+    "year": 1977,
+    "genre": "Rock"
+  },
+  {
+    "artist": "Eagles",
+    "album": "Hotel California",
+    "year": 1976,
+    "genre": "Rock"
+  },
+  {
+    "artist": "Deep Purple",
+    "album": "Machine Head",
+    "year": 1972,
+    "genre": "Rock"
+  },
+  {
+    "artist": "The Clash",
+    "album": "London Calling",
+    "year": 1979,
+    "genre": "Rock"
+  },
+  {
+    "artist": "U2",
+    "album": "The Joshua Tree",
+    "year": 1987,
+    "genre": "Rock"
+  },
+  {
+    "artist": "Red Hot Chili Peppers",
+    "album": "Blood Sugar Sex Magik",
+    "year": 1991,
+    "genre": "Rock"
+  },
+  {
+    "artist": "Red Hot Chili Peppers",
+    "album": "Californication",
+    "year": 1999,
+    "genre": "Rock"
+  },
+  {
+    "artist": "Red Hot Chili Peppers",
+    "album": "By the Way",
+    "year": 2002,
+    "genre": "Rock"
+  },
+  {
+    "artist": "Radiohead",
+    "album": "OK Computer",
+    "year": 1997,
+    "genre": "Rock"
+  },
+  {
+    "artist": "Radiohead",
+    "album": "The Bends",
+    "year": 1995,
+    "genre": "Rock"
+  },
+  {
+    "artist": "Foo Fighters",
+    "album": "The Colour and the Shape",
+    "year": 1997,
+    "genre": "Rock"
+  },
+  {
+    "artist": "Pearl Jam",
+    "album": "Ten",
+    "year": 1991,
+    "genre": "Rock"
+  },
+  {
+    "artist": "Soundgarden",
+    "album": "Superunknown",
+    "year": 1994,
+    "genre": "Rock"
+  },
+  {
+    "artist": "Alice in Chains",
+    "album": "Dirt",
+    "year": 1992,
+    "genre": "Rock"
+  },
+  {
+    "artist": "The Smashing Pumpkins",
+    "album": "Mellon Collie and the Infinite Sadness",
+    "year": 1995,
+    "genre": "Rock"
+  },
+  {
+    "artist": "Arctic Monkeys",
+    "album": "AM",
+    "year": 2013,
+    "genre": "Rock"
+  },
+  {
+    "artist": "Muse",
+    "album": "Black Holes and Revelations",
+    "year": 2006,
+    "genre": "Rock"
+  },
+  {
+    "artist": "The White Stripes",
+    "album": "Elephant",
+    "year": 2003,
+    "genre": "Rock"
+  },
+  {
+    "artist": "The Strokes",
+    "album": "Is This It",
+    "year": 2001,
+    "genre": "Rock"
+  },
+  {
+    "artist": "Queens of the Stone Age",
+    "album": "Songs for the Deaf",
+    "year": 2002,
+    "genre": "Rock"
+  },
+  {
+    "artist": "Black Sabbath",
+    "album": "Paranoid",
+    "year": 1970,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Black Sabbath",
+    "album": "Master of Reality",
+    "year": 1971,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Metallica",
+    "album": "Master of Puppets",
+    "year": 1986,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Metallica",
+    "album": "Ride the Lightning",
+    "year": 1984,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Metallica",
+    "album": "...And Justice for All",
+    "year": 1988,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Metallica",
+    "album": "Metallica (Black Album)",
+    "year": 1991,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Iron Maiden",
+    "album": "The Number of the Beast",
+    "year": 1982,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Iron Maiden",
+    "album": "Powerslave",
+    "year": 1984,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Slayer",
+    "album": "Reign in Blood",
+    "year": 1986,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Megadeth",
+    "album": "Rust in Peace",
+    "year": 1990,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Megadeth",
+    "album": "Peace Sells... but Who's Buying?",
+    "year": 1986,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Judas Priest",
+    "album": "British Steel",
+    "year": 1980,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Judas Priest",
+    "album": "Painkiller",
+    "year": 1990,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Pantera",
+    "album": "Cowboys from Hell",
+    "year": 1990,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Pantera",
+    "album": "Vulgar Display of Power",
+    "year": 1992,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Motörhead",
+    "album": "Ace of Spades",
+    "year": 1980,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Ozzy Osbourne",
+    "album": "Blizzard of Ozz",
+    "year": 1980,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Dio",
+    "album": "Holy Diver",
+    "year": 1983,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Sepultura",
+    "album": "Roots",
+    "year": 1996,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Tool",
+    "album": "Lateralus",
+    "year": 2001,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Tool",
+    "album": "Ænima",
+    "year": 1996,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Rammstein",
+    "album": "Mutter",
+    "year": 2001,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Rammstein",
+    "album": "Sehnsucht",
+    "year": 1997,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Avenged Sevenfold",
+    "album": "City of Evil",
+    "year": 2005,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Avenged Sevenfold",
+    "album": "Nightmare",
+    "year": 2010,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Gojira",
+    "album": "From Mars to Sirius",
+    "year": 2005,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Mastodon",
+    "album": "Leviathan",
+    "year": 2004,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Lamb of God",
+    "album": "Ashes of the Wake",
+    "year": 2004,
+    "genre": "Metal"
+  },
+  {
+    "artist": "Linkin Park",
+    "album": "Hybrid Theory",
+    "year": 2000,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "Linkin Park",
+    "album": "Meteora",
+    "year": 2003,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "Linkin Park",
+    "album": "Minutes to Midnight",
+    "year": 2007,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "System of a Down",
+    "album": "Toxicity",
+    "year": 2001,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "System of a Down",
+    "album": "Mezmerize",
+    "year": 2005,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "Slipknot",
+    "album": "Slipknot",
+    "year": 1999,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "Slipknot",
+    "album": "Iowa",
+    "year": 2001,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "Slipknot",
+    "album": "Vol. 3: (The Subliminal Verses)",
+    "year": 2004,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "Korn",
+    "album": "Follow the Leader",
+    "year": 1998,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "Korn",
+    "album": "Issues",
+    "year": 1999,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "Korn",
+    "album": "Untouchables",
+    "year": 2002,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "Limp Bizkit",
+    "album": "Significant Other",
+    "year": 1999,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "Limp Bizkit",
+    "album": "Chocolate Starfish and the Hot Dog Flavored Water",
+    "year": 2000,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "Deftones",
+    "album": "Around the Fur",
+    "year": 1997,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "Deftones",
+    "album": "White Pony",
+    "year": 2000,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "Disturbed",
+    "album": "The Sickness",
+    "year": 2000,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "Disturbed",
+    "album": "Ten Thousand Fists",
+    "year": 2005,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "Papa Roach",
+    "album": "Infest",
+    "year": 2000,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "Evanescence",
+    "album": "Fallen",
+    "year": 2003,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "Mudvayne",
+    "album": "L.D. 50",
+    "year": 2000,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "Static-X",
+    "album": "Wisconsin Death Trip",
+    "year": 1999,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "P.O.D.",
+    "album": "Satellite",
+    "year": 2001,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "Drowning Pool",
+    "album": "Sinner",
+    "year": 2001,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "Staind",
+    "album": "Break the Cycle",
+    "year": 2001,
+    "genre": "Nu-Metal"
+  },
+  {
+    "artist": "Incubus",
+    "album": "Make Yourself",
+    "year": 1999,
+    "genre": "Nu-Metal"
+  }
+]
