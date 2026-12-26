@@ -57,6 +57,7 @@
     pickingNotePin: false,
     draftNoteLat: null,
     draftNoteLng: null,
+    draftNoteColor: "#E05263",
     selectedNoteId: null,
     notesMap: null,
     notesMapReady: false,
@@ -490,7 +491,11 @@
         .map((n) => ({
           type: "Feature",
           geometry: { type: "Point", coordinates: [Number(n.longitude), Number(n.latitude)] },
-          properties: { id: n.id, title: n.title },
+          properties: {
+            id: n.id,
+            title: n.title,
+            color: (n.marker_color && n.marker_color.startsWith("#")) ? n.marker_color : "#E05263",
+          },
         })),
     };
   }
@@ -505,8 +510,8 @@
         type: "circle",
         source: "notes-pins",
         paint: {
-          "circle-radius": 9,
-          "circle-color": "#D65A62",
+          "circle-radius": 9.5,
+          "circle-color": ["coalesce", ["get", "color"], "#E05263"],
           "circle-stroke-color": "#FFFFFF",
           "circle-stroke-width": 2.5,
         },
@@ -1985,11 +1990,27 @@
       });
     }
 
+    function updateNoteColorDots() {
+      document.querySelectorAll(".note-color-dot").forEach((dot) => {
+        const active = (dot.dataset.color || "").toLowerCase() === (state.draftNoteColor || "#E05263").toLowerCase();
+        dot.style.border = active ? "3px solid var(--text)" : "1.5px solid rgba(128,128,128,0.4)";
+        dot.style.transform = active ? "scale(1.16)" : "scale(1)";
+      });
+    }
+    document.querySelectorAll(".note-color-dot").forEach((dot) => {
+      dot.addEventListener("click", () => {
+        state.draftNoteColor = dot.dataset.color || "#E05263";
+        updateNoteColorDots();
+      });
+    });
+
     $("btnAddNote").addEventListener("click", () => {
       $("noteTitleInput").value = "";
       $("noteBodyInput").value = "";
       state.draftNoteLat = null;
       state.draftNoteLng = null;
+      state.draftNoteColor = "#E05263";
+      updateNoteColorDots();
       draftNotePhotoFile = null;
       $("notePhotoInput").value = "";
       $("notePhotoBtnText").textContent = "Додати фото";
@@ -2070,6 +2091,7 @@
         visibility_group: state.canPickNoteGroup ? ($("noteGroupSelect").value || "Усім") : "Усім",
         created_by: state.playerName || "iPhone",
         photo_url: photoUrl,
+        marker_color: state.draftNoteColor || "#E05263",
       };
       btn.disabled = false;
       $("noteEditorModal").classList.add("hidden");
