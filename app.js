@@ -46,12 +46,13 @@
   const state = {
     playerId: storedId,
     playerName: localStorage.getItem("lsvm_nickname") || "",
+    avatarUrl: localStorage.getItem("lsvm_avatar") || "",
     musicNick: localStorage.getItem("lsvm_music_nick") || localStorage.getItem("lsvm_nickname") || "Гравець",
     canSecondHand: localStorage.getItem("lsvm_can_sh") === "1",
     canNotes: localStorage.getItem("lsvm_can_notes") === "1",
     groups: JSON.parse(localStorage.getItem("lsvm_groups") || '["Усім"]'),
     isSatellite: false,
-    notesMapMode: false,
+    notesMapMode: true,
     notesSatellite: false,
     pickingNotePin: false,
     draftNoteLat: null,
@@ -279,6 +280,61 @@
     $("noteGroupSelect").classList.toggle("hidden", !state.canPickNoteGroup);
   }
 
+  async function registerOrRecoverWebUser(nick, pin) {
+    state.playerName = nick;
+    localStorage.setItem("lsvm_nickname", nick);
+    localStorage.setItem("lsvm_pin", pin);
+    if (!localStorage.getItem("lsvm_music_nick")) {
+      state.musicNick = nick;
+      localStorage.setItem("lsvm_music_nick", nick);
+      $("playerNameInput").value = nick;
+    }
+    if (!supabaseClient) return;
+    try {
+      const { data: allUsers } = await supabaseClient.from("app_users").select("*");
+      const matched = (allUsers || []).find(
+        (u) => String(u.nickname || "").toLowerCase() === nick.toLowerCase() && String(u.pin_code || "") === pin
+      );
+      const nowIso = new Date().toISOString();
+      if (matched) {
+        state.playerId = matched.id;
+        localStorage.setItem("lsvm_device_id", matched.id);
+        await supabaseClient.from("app_users").upsert({
+          ...matched,
+          device_model: detectWebDeviceModel(),
+          last_seen_at: nowIso,
+        });
+      } else {
+        await supabaseClient.from("app_users").upsert({
+          id: state.playerId,
+          nickname: nick,
+          pin_code: pin,
+          device_model: detectWebDeviceModel(),
+          is_approved: false,
+          is_blocked: false,
+          can_secondhand: false,
+          can_notes: false,
+          groups_json: ["Усім"],
+          last_seen_at: nowIso,
+        });
+      }
+      localStorage.setItem("lsvm_synced_once", "1");
+      await syncWebUserProfile();
+    } catch (_) {}
+  }
+
+  function renderTopAvatar() {
+    const el = $("topAvatarBadge");
+    if (!el) return;
+    if (state.avatarUrl && state.avatarUrl.startsWith("http")) {
+      el.innerHTML = `<img src="${escapeHtml(state.avatarUrl)}" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;display:block;" />`;
+    } else if (state.avatarUrl) {
+      el.textContent = state.avatarUrl;
+    } else {
+      el.textContent = (state.playerName || "Λ").slice(0, 1).toUpperCase();
+    }
+  }
+
   async function syncWebUserProfile() {
     if (!supabaseClient || !state.playerName) return;
     try {
@@ -288,13 +344,38 @@
         .eq("id", state.playerId)
         .maybeSingle();
 
+      // If Admin deleted this device from app_users -> force re-registration & approval!
+      if (!existing && localStorage.getItem("lsvm_synced_once") === "1") {
+        const freshId = "web_" + Math.random().toString(36).slice(2, 12);
+        state.playerId = freshId;
+        state.playerName = "";
+        state.canSecondHand = false;
+        state.canNotes = false;
+        state.canCreateNotes = false;
+        state.canPickNoteGroup = false;
+        state.groups = ["Усім"];
+        localStorage.setItem("lsvm_device_id", freshId);
+        localStorage.removeItem("lsvm_nickname");
+        localStorage.removeItem("lsvm_pin");
+        localStorage.removeItem("lsvm_synced_once");
+        localStorage.setItem("lsvm_can_sh", "0");
+        localStorage.setItem("lsvm_can_notes", "0");
+        applyAccessUi();
+        $("pendingApprovalModal").classList.add("hidden");
+        $("nickModal").classList.remove("hidden");
+        return;
+      }
+
       const nowIso = new Date().toISOString();
       let userRow = existing;
       if (!userRow) {
         userRow = {
           id: state.playerId,
           nickname: state.playerName,
+          pin_code: localStorage.getItem("lsvm_pin") || "",
           device_model: detectWebDeviceModel(),
+          is_approved: false,
+          is_blocked: false,
           can_secondhand: false,
           can_notes: false,
           groups_json: ["Усім"],
@@ -309,6 +390,17 @@
           last_seen_at: nowIso,
         });
       }
+      localStorage.setItem("lsvm_synced_once", "1");
+
+      const isApproved = userRow.is_approved !== false;
+      const isBlocked = Boolean(userRow.is_blocked);
+      if (!isApproved || isBlocked) {
+        $("pendingApprovalTitle").textContent = isBlocked ? "Доступ заблоковано" : "Очікуємо підтвердження адміна";
+        $("pendingApprovalSub").textContent = `Нік: ${state.playerName}`;
+        $("pendingApprovalModal").classList.remove("hidden");
+        return;
+      }
+      $("pendingApprovalModal").classList.add("hidden");
 
       const myGroupNames = Array.isArray(userRow.groups_json) ? userRow.groups_json : ["Усім"];
       const { data: allGroups } = await supabaseClient.from("app_groups").select("*");
@@ -320,6 +412,11 @@
       state.canPickNoteGroup = matchedGroups.some((g) => g.can_pick_note_group);
       state.groups = myGroupNames;
 
+      if (userRow.avatar_url) {
+        state.avatarUrl = userRow.avatar_url;
+        localStorage.setItem("lsvm_avatar", userRow.avatar_url);
+      }
+      renderTopAvatar();
       localStorage.setItem("lsvm_can_sh", state.canSecondHand ? "1" : "0");
       localStorage.setItem("lsvm_can_notes", state.canNotes ? "1" : "0");
       localStorage.setItem("lsvm_groups", JSON.stringify(state.groups));
@@ -344,6 +441,10 @@
   }
 
   function renderSharedNotes() {
+    const toggleBtn = $("btnToggleNotesMap");
+    if (toggleBtn && state.notesMapMode) {
+      toggleBtn.textContent = `☰ Всі (${state.sharedNotes.length})`;
+    }
     const box = $("notesListContainer");
     if (!box) return;
     box.innerHTML = "";
@@ -355,13 +456,21 @@
         card.className = "store-card";
         const hasLoc = n.latitude != null && n.longitude != null;
         const author = n.created_by ? `від ${escapeHtml(n.created_by)}` : "";
+        const thumb = n.photo_url
+          ? `<img src="${escapeHtml(n.photo_url)}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:10px;flex-shrink:0;" />`
+          : "";
         card.innerHTML = `
-          <div class="row-between">
-            <strong class="title-md">${hasLoc ? "📍 " : ""}${escapeHtml(n.title)}</strong>
-            <span class="badge badge-muted">${escapeHtml(n.visibility_group || "Усім")}</span>
+          <div class="row" style="align-items:center;gap:10px;">
+            ${thumb}
+            <div style="flex:1;min-width:0;">
+              <div class="row-between">
+                <strong class="title-md">${hasLoc ? "📍 " : ""}${escapeHtml(n.title)}</strong>
+                <span class="badge badge-muted">${escapeHtml(n.visibility_group || "Усім")}</span>
+              </div>
+              ${n.body ? `<p class="muted">${escapeHtml(n.body)}</p>` : ""}
+              ${author ? `<span class="author-tag">${author}</span>` : ""}
+            </div>
           </div>
-          ${n.body ? `<p class="muted">${escapeHtml(n.body)}</p>` : ""}
-          ${author ? `<span class="author-tag">${author}</span>` : ""}
         `;
         card.addEventListener("click", () => openNoteDetail(n));
         box.appendChild(card);
@@ -453,6 +562,13 @@
     $("noteDetailTitle").textContent = note.title;
     $("noteDetailGroup").textContent = note.visibility_group || "Усім";
     $("noteDetailAuthor").textContent = note.created_by ? `Автор: ${note.created_by}` : "";
+    const photoEl = $("noteDetailPhoto");
+    if (note.photo_url) {
+      photoEl.src = note.photo_url;
+      photoEl.classList.remove("hidden");
+    } else {
+      photoEl.classList.add("hidden");
+    }
     $("noteDetailBody").textContent = note.body || "";
     const hasLoc = note.latitude != null && note.longitude != null;
     $("noteDetailCoords").classList.toggle("hidden", !hasLoc);
@@ -1732,19 +1848,88 @@
       }
     });
 
+    let draftProfilePhoto = null;
+    let draftProfileAvatar = "";
+
+    renderTopAvatar();
+
+    function renderProfilePreview() {
+      const box = $("profileAvatarPreview");
+      if (!box) return;
+      if (draftProfilePhoto) {
+        box.innerHTML = `<img src="${URL.createObjectURL(draftProfilePhoto)}" alt="" />`;
+      } else if (draftProfileAvatar && draftProfileAvatar.startsWith("http")) {
+        box.innerHTML = `<img src="${escapeHtml(draftProfileAvatar)}" alt="" />`;
+      } else if (draftProfileAvatar) {
+        box.textContent = draftProfileAvatar;
+      } else {
+        box.textContent = ($("profileNickInput").value || state.playerName || "Λ").slice(0, 1).toUpperCase();
+      }
+    }
+
+    $("btnOpenWebProfile").addEventListener("click", () => {
+      draftProfilePhoto = null;
+      draftProfileAvatar = state.avatarUrl || "";
+      $("profileNickInput").value = state.playerName || "";
+      $("profilePhotoInput").value = "";
+      renderProfilePreview();
+      $("profileModal").classList.remove("hidden");
+    });
+    $("profilePhotoInput").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      draftProfilePhoto = f;
+      renderProfilePreview();
+    });
+    document.querySelectorAll(".profile-emoji-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        draftProfilePhoto = null;
+        draftProfileAvatar = btn.dataset.emoji || "";
+        renderProfilePreview();
+      });
+    });
+    $("btnProfileCancel").addEventListener("click", () => $("profileModal").classList.add("hidden"));
+    $("btnProfileSave").addEventListener("click", async () => {
+      const newNick = $("profileNickInput").value.trim();
+      if (newNick.length < 2) return;
+      const btn = $("btnProfileSave");
+      btn.disabled = true;
+      let finalAvatar = draftProfileAvatar;
+      if (draftProfilePhoto && supabaseClient) {
+        const blob = await compressWebImageToBlob(draftProfilePhoto, 256, 0.78);
+        if (blob) {
+          const path = `avatars/${state.playerId}.jpg`;
+          const { error } = await supabaseClient.storage.from("note_photos").upload(path, blob, { contentType: "image/jpeg", upsert: true });
+          if (!error) {
+            const { data: pub } = supabaseClient.storage.from("note_photos").getPublicUrl(path);
+            if (pub && pub.publicUrl) finalAvatar = `${pub.publicUrl}?t=${Date.now()}`;
+          }
+        }
+      }
+      state.playerName = newNick;
+      state.avatarUrl = finalAvatar || "";
+      localStorage.setItem("lsvm_nickname", newNick);
+      localStorage.setItem("lsvm_avatar", state.avatarUrl);
+      renderTopAvatar();
+      if (supabaseClient) {
+        await supabaseClient.from("app_users").update({ nickname: newNick, avatar_url: state.avatarUrl || null }).eq("id", state.playerId);
+      }
+      btn.disabled = false;
+      $("profileModal").classList.add("hidden");
+      showToast("Профіль збережено");
+    });
+
     $("btnOnboardingSave").addEventListener("click", async () => {
       const n = $("onboardingNickInput").value.trim();
-      if (n.length < 2) return;
-      state.playerName = n;
-      localStorage.setItem("lsvm_nickname", n);
-      if (!localStorage.getItem("lsvm_music_nick")) {
-        state.musicNick = n;
-        localStorage.setItem("lsvm_music_nick", n);
-        $("playerNameInput").value = n;
+      const pin = $("onboardingPinInput").value.replace(/\D/g, "").slice(0, 4);
+      if (n.length < 2 || pin.length !== 4) {
+        showToast("Введи нік і 4 цифри PIN");
+        return;
       }
       $("nickModal").classList.add("hidden");
-      await syncWebUserProfile();
+      await registerOrRecoverWebUser(n, pin);
     });
+    $("btnRetryApproval").addEventListener("click", () => syncWebUserProfile());
 
     $("playerNameInput").addEventListener("change", (e) => {
       const val = e.target.value.trim();
@@ -1756,7 +1941,7 @@
 
     $("btnToggleNotesMap").addEventListener("click", () => {
       state.notesMapMode = !state.notesMapMode;
-      $("btnToggleNotesMap").textContent = state.notesMapMode ? "☰ Список" : "🗺 Карта";
+      $("btnToggleNotesMap").textContent = state.notesMapMode ? `☰ Всі (${state.sharedNotes.length})` : "🗺 Карта";
       $("btnNotesSatellite").classList.toggle("hidden", !state.notesMapMode);
       $("notesMapContainer").classList.toggle("hidden", !state.notesMapMode);
       $("notesListContainer").classList.toggle("hidden", state.notesMapMode);
@@ -1771,14 +1956,76 @@
       if (state.notesMap) state.notesMap.setStyle(currentNotesMapStyle());
     });
 
+    let draftNotePhotoFile = null;
+
+    function compressWebImageToBlob(file, maxDim = 1280, quality = 0.75) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxDim || h > maxDim) {
+            const scale = maxDim / Math.max(w, h);
+            w = Math.max(1, Math.round(w * scale));
+            h = Math.max(1, Math.round(h * scale));
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          canvas.toBlob((blob) => resolve(blob), "image/jpeg", quality);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve(null);
+        };
+        img.src = url;
+      });
+    }
+
     $("btnAddNote").addEventListener("click", () => {
       $("noteTitleInput").value = "";
       $("noteBodyInput").value = "";
       state.draftNoteLat = null;
       state.draftNoteLng = null;
+      draftNotePhotoFile = null;
+      $("notePhotoInput").value = "";
+      $("notePhotoBtnText").textContent = "Додати фото";
+      $("notePhotoPreview").classList.add("hidden");
       $("noteCoordsLabel").classList.add("hidden");
       $("noteEditorModal").classList.remove("hidden");
     });
+
+    $("notePhotoInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      draftNotePhotoFile = file;
+      $("notePhotoBtnText").textContent = "Фото вибрано ✓";
+      $("notePhotoPreview").src = URL.createObjectURL(file);
+      $("notePhotoPreview").classList.remove("hidden");
+    });
+
+    $("btnNoteMyLocation").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        showToast("Геолокація недоступна в цьому браузері");
+        return;
+      }
+      showToast("Шукаємо твою локацію…");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          state.draftNoteLat = pos.coords.latitude;
+          state.draftNoteLng = pos.coords.longitude;
+          $("noteCoordsLabel").textContent = `📍 ${state.draftNoteLat.toFixed(5)}, ${state.draftNoteLng.toFixed(5)}`;
+          $("noteCoordsLabel").classList.remove("hidden");
+          showToast("Локацію додано!");
+        },
+        () => showToast("Не вдалося отримати GPS — дозволь геолокацію або обери на карті"),
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
+
     $("btnPickNotePin").addEventListener("click", () => {
       $("noteEditorModal").classList.add("hidden");
       state.notesMapMode = true;
@@ -1795,15 +2042,36 @@
     $("btnNoteSave").addEventListener("click", async () => {
       const title = $("noteTitleInput").value.trim();
       if (!title || !supabaseClient) return;
+      const btn = $("btnNoteSave");
+      btn.disabled = true;
+      const noteId = crypto.randomUUID();
+      let photoUrl = null;
+      if (draftNotePhotoFile) {
+        try {
+          const blob = await compressWebImageToBlob(draftNotePhotoFile, 1280, 0.75);
+          if (blob) {
+            const path = `${noteId}.jpg`;
+            const { error } = await supabaseClient.storage
+              .from("note_photos")
+              .upload(path, blob, { contentType: "image/jpeg", upsert: true });
+            if (!error) {
+              const { data: pub } = supabaseClient.storage.from("note_photos").getPublicUrl(path);
+              photoUrl = pub && pub.publicUrl ? pub.publicUrl : null;
+            }
+          }
+        } catch (_) {}
+      }
       const item = {
-        id: crypto.randomUUID(),
+        id: noteId,
         title,
         body: $("noteBodyInput").value.trim(),
         latitude: state.draftNoteLat,
         longitude: state.draftNoteLng,
         visibility_group: state.canPickNoteGroup ? ($("noteGroupSelect").value || "Усім") : "Усім",
         created_by: state.playerName || "iPhone",
+        photo_url: photoUrl,
       };
+      btn.disabled = false;
       $("noteEditorModal").classList.add("hidden");
       await supabaseClient.from("shared_notes").upsert(item);
       await loadSharedNotes();

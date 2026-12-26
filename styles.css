@@ -128,12 +128,60 @@ html, body {
 }
 
 .app-shell {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100dvh;
   max-width: 680px;
   margin: 0 auto;
-  background: radial-gradient(circle at top center, color-mix(in srgb, var(--accent) 9%, transparent), transparent 45%);
+  overflow: hidden;
+  background: radial-gradient(circle at top center, color-mix(in srgb, var(--accent) 13%, transparent), transparent 48%);
+  animation: backdropBreathe 7s ease-in-out infinite alternate;
+}
+
+.app-shell::after {
+  content: "Λ";
+  position: fixed;
+  right: max(6px, calc(50% - 330px));
+  bottom: 52px;
+  font-size: 220px;
+  font-weight: 900;
+  color: color-mix(in srgb, var(--accent) 6%, transparent);
+  pointer-events: none;
+  z-index: 0;
+  animation: lambdaFloat 8.5s ease-in-out infinite alternate;
+}
+
+@keyframes backdropBreathe {
+  0% { background-position: 50% 0%; }
+  100% { background-position: 50% 18%; }
+}
+
+@keyframes lambdaFloat {
+  0% { transform: translate(0px, 0px) rotate(-2deg); }
+  100% { transform: translate(-14px, -12px) rotate(2.5deg); }
+}
+
+.avatar-circle-lg {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  margin: 0 auto;
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface-2));
+  border: 2px solid var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 900;
+  color: var(--accent);
+  overflow: hidden;
+}
+
+.avatar-circle-lg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .top-bar {
@@ -839,6 +887,32 @@ html, body {
   border: 3px solid #ffffff;
   box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 24%, transparent);
   cursor: pointer;
+}
+
+.fab-add {
+  position: fixed;
+  right: max(20px, calc(50% - 320px));
+  bottom: calc(78px + env(safe-area-inset-bottom));
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: none;
+  background: var(--accent);
+  color: var(--accent-on);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+  cursor: pointer;
+  z-index: 25;
+  transition: transform 0.14s ease;
+}
+
+.fab-add:active {
+  transform: scale(0.92);
 }
 
 .hidden {

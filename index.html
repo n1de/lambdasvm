@@ -10,7 +10,7 @@
   <title>ΛСВМ</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="./styles.css?v=20261225g" />
+  <link rel="stylesheet" href="./styles.css?v=20261226c" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -32,6 +32,9 @@
         <p id="envSubtitle" class="brand-sub">PWA · Львів</p>
       </div>
       <div class="top-actions">
+        <button id="btnOpenWebProfile" class="icon-pill" title="Профіль" style="gap:5px;padding:0 10px;">
+          <span id="topAvatarBadge">Λ</span>
+        </button>
         <button id="btnThemeReroll" class="icon-pill hidden" title="Нові кольори">🎲</button>
         <button id="btnThemeCycle" class="icon-pill" title="Змінити тему">☀️</button>
         <span id="connBadge" class="badge badge-muted">Офлайн</span>
@@ -376,21 +379,21 @@
         <div id="storeListContainer" class="stack-sm hidden"></div>
       </section>
 
-      <!-- TAB 3: NOTES (List + Map Pins) -->
-      <section id="viewNotes" class="tab-view">
+      <!-- TAB 3: NOTES (Map-First + All Notes Toggle + Big Floating '+' FAB) -->
+      <section id="viewNotes" class="tab-view" style="position:relative;">
         <div class="row-between">
           <h2 class="title-lg">Нотатки</h2>
           <div class="map-toolbar-actions">
-            <button id="btnNotesSatellite" class="chip hidden">🛰 Супутник</button>
-            <button id="btnToggleNotesMap" class="chip">🗺 Карта</button>
-            <button id="btnAddNote" class="btn btn-primary btn-sm">+ Нова</button>
+            <button id="btnNotesSatellite" class="chip">🛰 Супутник</button>
+            <button id="btnToggleNotesMap" class="chip">☰ Всі нотатки</button>
           </div>
         </div>
         <div id="notesPickBanner" class="toast hidden" style="margin:0;">Тапни по карті, щоб обрати точку для нотатки</div>
-        <div id="notesMapContainer" class="map-box hidden">
+        <div id="notesMapContainer" class="map-box">
           <div id="notesMap"></div>
         </div>
-        <div id="notesListContainer" class="stack-sm"></div>
+        <div id="notesListContainer" class="stack-sm hidden"></div>
+        <button id="btnAddNote" class="fab-add" title="Додати нотатку">＋</button>
       </section>
 
       <!-- TAB 4: FUN & TOOLS (Wheel, Coin Flip, Imposter) -->
@@ -528,12 +531,48 @@
     </nav>
   </div>
 
-  <!-- First-Launch Nickname Onboarding Modal -->
+  <!-- First-Launch Nickname + PIN Onboarding Modal -->
   <div id="nickModal" class="modal hidden">
     <div class="modal-card stack-sm">
       <h3 class="title-lg accent">ΛСВМ</h3>
       <input id="onboardingNickInput" class="input" type="text" placeholder="Твій нік" maxlength="24" />
+      <input id="onboardingPinInput" class="input" type="number" inputmode="numeric" placeholder="4-значний PIN (напр. 1234)" maxlength="4" />
       <button id="btnOnboardingSave" class="btn btn-primary btn-lg">ПРОДОВЖИТИ</button>
+    </div>
+  </div>
+
+  <!-- Web Profile Customization Modal -->
+  <div id="profileModal" class="modal hidden">
+    <div class="modal-card stack-sm center">
+      <h3 class="title-lg accent">Профіль</h3>
+      <div id="profileAvatarPreview" class="avatar-circle-lg">Λ</div>
+      <label class="btn btn-secondary" style="cursor:pointer;">
+        📷 Завантажити фото
+        <input id="profilePhotoInput" type="file" accept="image/*" style="display:none;" />
+      </label>
+      <div class="chip-row" style="justify-content:center;flex-wrap:wrap;">
+        <button class="chip profile-emoji-btn" data-emoji="⚡">⚡</button>
+        <button class="chip profile-emoji-btn" data-emoji="🎸">🎸</button>
+        <button class="chip profile-emoji-btn" data-emoji="🔥">🔥</button>
+        <button class="chip profile-emoji-btn" data-emoji="🎧">🎧</button>
+        <button class="chip profile-emoji-btn" data-emoji="🦊">🦊</button>
+        <button class="chip profile-emoji-btn" data-emoji="👑">👑</button>
+      </div>
+      <input id="profileNickInput" class="input" type="text" placeholder="Твій нік" maxlength="24" />
+      <div class="row">
+        <button id="btnProfileCancel" class="btn btn-ghost">Скасувати</button>
+        <button id="btnProfileSave" class="btn btn-primary">Зберегти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending Admin Approval / Blocked Modal -->
+  <div id="pendingApprovalModal" class="modal hidden">
+    <div class="modal-card stack-sm center">
+      <h3 class="title-lg accent">ΛСВМ</h3>
+      <div id="pendingApprovalTitle" class="title-md">Очікуємо підтвердження адміна</div>
+      <p id="pendingApprovalSub" class="muted">Коли адмін схвалить твій пристрій, натисни кнопку нижче.</p>
+      <button id="btnRetryApproval" class="btn btn-primary btn-lg">🔄 ПЕРЕВІРИТИ ДОСТУП</button>
     </div>
   </div>
 
@@ -543,8 +582,16 @@
       <h3 class="title-lg accent">Нова нотатка</h3>
       <input id="noteTitleInput" class="input" type="text" placeholder="Назва" />
       <textarea id="noteBodyInput" class="input" rows="3" placeholder="Нотатка"></textarea>
-      <button id="btnPickNotePin" class="btn btn-secondary">📍 Поставити точку на карті</button>
+      <div class="row">
+        <button id="btnNoteMyLocation" class="btn btn-secondary">📍 Моя локація</button>
+        <button id="btnPickNotePin" class="btn btn-secondary">🗺 На карті</button>
+      </div>
       <div id="noteCoordsLabel" class="label-small hidden"></div>
+      <label class="btn btn-secondary" style="text-align:center;cursor:pointer;">
+        📷 <span id="notePhotoBtnText">Додати фото</span>
+        <input id="notePhotoInput" type="file" accept="image/*" style="display:none;" />
+      </label>
+      <img id="notePhotoPreview" class="hidden" style="width:100%;max-height:150px;object-fit:cover;border-radius:12px;" alt="" />
       <select id="noteGroupSelect" class="input">
         <option value="Усім">Усім</option>
         <option value="Свої">Свої</option>
@@ -565,10 +612,11 @@
         <span id="noteDetailGroup" class="badge badge-muted">Усім</span>
       </div>
       <div id="noteDetailAuthor" class="author-tag"></div>
+      <img id="noteDetailPhoto" class="hidden" style="width:100%;max-height:260px;object-fit:cover;border-radius:14px;" alt="" />
       <p id="noteDetailBody" style="margin:0;"></p>
       <p id="noteDetailCoords" class="muted hidden"></p>
       <div class="row">
-        <button id="btnNoteDetailDelete" class="btn btn-danger-outline">🗑 Видалити</button>
+        <button id="btnNoteDetailDelete" class="btn btn-danger-outline hidden">🗑 Видалити</button>
         <button id="btnNoteDetailClose" class="btn btn-ghost">Закрити</button>
       </div>
     </div>
@@ -634,6 +682,6 @@
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./config.js"></script>
-  <script src="./app.js?v=20261225g"></script>
+  <script src="./app.js?v=20261226c"></script>
 </body>
 </html>
