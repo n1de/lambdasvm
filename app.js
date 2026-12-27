@@ -1879,6 +1879,7 @@
       $("profilePhotoInput").value = "";
       renderProfilePreview();
       $("profileModal").classList.remove("hidden");
+      loadWebProfileStats();
     });
     $("profilePhotoInput").addEventListener("change", (e) => {
       const f = e.target.files && e.target.files[0];
@@ -2358,10 +2359,13 @@
       btn.addEventListener("click", () => {
         const target = btn.dataset.fun;
         document.querySelectorAll(".sub-pill").forEach((b) => b.classList.toggle("active", b === btn));
-        ["funWheelPanel", "funCoinPanel", "funImposterPanel", "funHeroesPanel"].forEach((id) => {
+        ["funQuotesPanel", "funWishlistPanel", "funSoundboardPanel", "funWheelPanel", "funCoinPanel", "funImposterPanel", "funHeroesPanel"].forEach((id) => {
           $(id).classList.toggle("hidden", id !== target);
         });
         if (target === "funWheelPanel") drawWebWheel();
+        if (target === "funQuotesPanel") loadWebQuotes();
+        if (target === "funWishlistPanel") loadWebWishlist();
+        if (target === "funSoundboardPanel") loadWebSounds();
       });
     });
 
@@ -2969,12 +2973,287 @@
     }
   }
 
+  // ---------- Community Tools: Quotes, Wishlist, Soundboard, Profile Stats ----------
+  let webQuotes = [];
+  let webWishlist = [];
+  let webSounds = [];
+  let webSoundAudio = null;
+  let draftWishPhotoFile = null;
+
+  async function loadWebProfileStats() {
+    const box = $("profileStatsBox");
+    if (!box || !supabaseClient) return;
+    box.innerHTML = "";
+    try {
+      const { data } = await supabaseClient.from("user_stats").select("*").eq("user_id", state.playerId).maybeSingle();
+      if (!data) return;
+      const wins = (data.music_wins || 0) + (data.year_wins || 0) + (data.alias_wins || 0);
+      const games = (data.music_games || 0) + (data.year_games || 0) + (data.alias_games || 0);
+      const badges = Array.isArray(data.badges_json) ? data.badges_json : [];
+      if (games > 0) {
+        const badgesHtml = badges.map((b) => `<span class="badge badge-ok" style="font-size:11px;">${escapeHtml(b)}</span>`).join(" ");
+        box.innerHTML = `
+          <div class="stat-row"><span>🏆 Перемог</span><strong>${wins} / ${games} ігор · 🔥 ${data.best_win_streak || 0}</strong></div>
+          ${badgesHtml ? `<div class="chip-row" style="justify-content:center;flex-wrap:wrap;gap:4px;">${badgesHtml}</div>` : ""}
+        `;
+      }
+    } catch (_) {}
+  }
+
+  async function loadWebQuotes() {
+    if (!supabaseClient) return;
+    try {
+      const { data } = await supabaseClient.from("quotes").select("*").order("created_at", { ascending: false });
+      webQuotes = data || [];
+      renderWebQuotes();
+    } catch (_) {}
+  }
+
+  function renderWebQuotes() {
+    const randText = $("quoteRandomText");
+    const randAuthor = $("quoteRandomAuthor");
+    const box = $("quotesListBox");
+    if (!box) return;
+    if (!webQuotes.length) {
+      if (randText) randText.textContent = "Поки немає цитат — додай першу!";
+      if (randAuthor) randAuthor.textContent = "";
+      box.innerHTML = "";
+      return;
+    }
+    const pick = webQuotes[Math.floor(Math.random() * webQuotes.length)];
+    if (randText) randText.textContent = `«${pick.text}»`;
+    if (randAuthor) randAuthor.textContent = `— ${pick.author}`;
+    box.innerHTML = webQuotes.map((q) => `
+      <div class="store-card">
+        <div style="font-style:italic;font-weight:600;">«${escapeHtml(q.text)}»</div>
+        <div class="label-small">— ${escapeHtml(q.author)} · записав ${escapeHtml(q.created_by || "friend")}</div>
+      </div>
+    `).join("");
+  }
+
+  async function loadWebWishlist() {
+    if (!supabaseClient) return;
+    try {
+      const { data: grpData } = await supabaseClient.from("app_groups").select("name");
+      const sel = $("wishGroupSelect");
+      if (sel && grpData && grpData.length) {
+        const names = Array.from(new Set(["Усім", ...grpData.map((g) => g.name)]));
+        sel.innerHTML = names.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+        sel.classList.toggle("hidden", !state.canPickNoteGroup);
+      }
+      const { data } = await supabaseClient.from("wishlist_items").select("*").order("created_at", { ascending: false });
+      webWishlist = (data || []).filter((w) => {
+        const g = w.visibility_group || "Усім";
+        return g === "Усім" || state.groups.includes(g);
+      });
+      renderWebWishlist();
+    } catch (_) {}
+  }
+
+  async function toggleWebWishVote(id, isLike) {
+    const item = webWishlist.find((w) => w.id === id);
+    if (!item || !supabaseClient) return;
+    const me = state.playerId || state.playerName || "web";
+    let likes = Array.isArray(item.likes_json) ? [...item.likes_json] : [];
+    let dislikes = Array.isArray(item.dislikes_json) ? [...item.dislikes_json] : [];
+    if (isLike) {
+      if (likes.includes(me)) likes = likes.filter((x) => x !== me);
+      else { likes.push(me); dislikes = dislikes.filter((x) => x !== me); }
+    } else {
+      if (dislikes.includes(me)) dislikes = dislikes.filter((x) => x !== me);
+      else { dislikes.push(me); likes = likes.filter((x) => x !== me); }
+    }
+    item.likes_json = likes;
+    item.dislikes_json = dislikes;
+    renderWebWishlist();
+    await supabaseClient.from("wishlist_items").update({ likes_json: likes, dislikes_json: dislikes }).eq("id", id);
+  }
+
+  function renderWebWishlist() {
+    const box = $("wishlistListBox");
+    if (!box) return;
+    if (!webWishlist.length) {
+      box.innerHTML = `<p class="muted">Поки порожньо — додай ідею куди піти!</p>`;
+      return;
+    }
+    const me = state.playerId || state.playerName || "web";
+    box.innerHTML = "";
+    webWishlist.forEach((w) => {
+      const likes = Array.isArray(w.likes_json) ? w.likes_json : [];
+      const dislikes = Array.isArray(w.dislikes_json) ? w.dislikes_json : [];
+      const card = document.createElement("div");
+      card.className = "store-card stack-sm";
+      card.innerHTML = `
+        ${w.photo_url ? `<img src="${escapeHtml(w.photo_url)}" style="width:100%;max-height:170px;object-fit:cover;border-radius:12px;" alt="" />` : ""}
+        <div class="title-md">${escapeHtml(w.title)}</div>
+        ${w.body ? `<div class="muted">${escapeHtml(w.body)}</div>` : ""}
+        <div class="label-small">${escapeHtml(w.created_by || "friend")}${w.visibility_group && w.visibility_group !== "Усім" ? ` · ${escapeHtml(w.visibility_group)}` : ""}</div>
+        <div class="row">
+          <button class="btn ${likes.includes(me) ? "btn-primary" : "btn-secondary"} wish-like-btn" style="flex:1;">👍 ${likes.length}</button>
+          <button class="btn ${dislikes.includes(me) ? "btn-primary" : "btn-secondary"} wish-dislike-btn" style="flex:1;">👎 ${dislikes.length}</button>
+        </div>
+      `;
+      card.querySelector(".wish-like-btn").addEventListener("click", () => toggleWebWishVote(w.id, true));
+      card.querySelector(".wish-dislike-btn").addEventListener("click", () => toggleWebWishVote(w.id, false));
+      box.appendChild(card);
+    });
+  }
+
+  async function loadWebSounds() {
+    if (!supabaseClient) return;
+    try {
+      const { data } = await supabaseClient.from("sound_clips").select("*").order("created_at", { ascending: false });
+      webSounds = data || [];
+      renderWebSounds();
+    } catch (_) {}
+  }
+
+  function renderWebSounds() {
+    const box = $("soundClipsBox");
+    if (!box) return;
+    if (!webSounds.length) {
+      box.innerHTML = `<p class="muted">Поки немає своїх звуків — додай аудіо або кліп!</p>`;
+      return;
+    }
+    box.innerHTML = "";
+    webSounds.forEach((s) => {
+      const btn = document.createElement("button");
+      btn.className = "btn btn-secondary";
+      btn.style.width = "100%";
+      btn.style.justifyContent = "space-between";
+      const sec = ((s.duration_ms || 0) / 1000).toFixed(1);
+      btn.innerHTML = `<span>🔊 ${escapeHtml(s.title)}</span><span class="label-small">${sec}с · ${escapeHtml(s.created_by || "friend")}</span>`;
+      btn.addEventListener("click", () => {
+        if (webSoundAudio) { webSoundAudio.pause(); webSoundAudio = null; }
+        webSoundAudio = new Audio(s.audio_url);
+        webSoundAudio.play().catch(() => showToast("Не вдалося відтворити"));
+      });
+      box.appendChild(btn);
+    });
+  }
+
+  function initCommunityTools() {
+    if ($("btnQuoteRandom")) {
+      $("btnQuoteRandom").addEventListener("click", renderWebQuotes);
+    }
+    if ($("btnQuoteAdd")) {
+      $("btnQuoteAdd").addEventListener("click", async () => {
+        const text = $("quoteTextInput").value.trim();
+        const author = $("quoteAuthorInput").value.trim();
+        if (!text || !author || !supabaseClient) return;
+        $("quoteTextInput").value = "";
+        $("quoteAuthorInput").value = "";
+        await supabaseClient.from("quotes").upsert({
+          id: crypto.randomUUID(),
+          text,
+          author,
+          created_by: state.playerName || "iPhone",
+        });
+        await loadWebQuotes();
+        showToast("Цитату додано!");
+      });
+    }
+    if ($("wishPhotoInput")) {
+      $("wishPhotoInput").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        draftWishPhotoFile = f;
+        $("wishPhotoBtnText").textContent = "Фото ✓";
+      });
+    }
+    if ($("btnWishAdd")) {
+      $("btnWishAdd").addEventListener("click", async () => {
+        const title = $("wishTitleInput").value.trim();
+        if (!title || !supabaseClient) return;
+        const id = crypto.randomUUID();
+        let photoUrl = null;
+        if (draftWishPhotoFile) {
+          try {
+            const img = new Image();
+            const url = URL.createObjectURL(draftWishPhotoFile);
+            const blob = await new Promise((resolve) => {
+              img.onload = () => {
+                URL.revokeObjectURL(url);
+                let w = img.naturalWidth, h = img.naturalHeight;
+                if (w > 1280 || h > 1280) { const s = 1280 / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); }
+                const c = document.createElement("canvas"); c.width = w; c.height = h;
+                c.getContext("2d").drawImage(img, 0, 0, w, h);
+                c.toBlob((b) => resolve(b), "image/jpeg", 0.76);
+              };
+              img.onerror = () => resolve(null);
+              img.src = url;
+            });
+            if (blob) {
+              const path = `wishlist/${id}.jpg`;
+              const { error } = await supabaseClient.storage.from("note_photos").upload(path, blob, { contentType: "image/jpeg", upsert: true });
+              if (!error) {
+                const { data: pub } = supabaseClient.storage.from("note_photos").getPublicUrl(path);
+                if (pub && pub.publicUrl) photoUrl = pub.publicUrl;
+              }
+            }
+          } catch (_) {}
+        }
+        const grp = state.canPickNoteGroup && $("wishGroupSelect") ? ($("wishGroupSelect").value || "Усім") : "Усім";
+        await supabaseClient.from("wishlist_items").upsert({
+          id,
+          title,
+          body: $("wishBodyInput").value.trim(),
+          photo_url: photoUrl,
+          visibility_group: grp,
+          created_by: state.playerName || "iPhone",
+          likes_json: [],
+          dislikes_json: [],
+        });
+        $("wishTitleInput").value = "";
+        $("wishBodyInput").value = "";
+        draftWishPhotoFile = null;
+        $("wishPhotoInput").value = "";
+        $("wishPhotoBtnText").textContent = "Фото";
+        await loadWebWishlist();
+        showToast("Додано у вішліст!");
+      });
+    }
+    if ($("btnSoundAdd")) {
+      $("btnSoundAdd").addEventListener("click", async () => {
+        const title = $("soundTitleInput").value.trim();
+        const file = $("soundFileInput").files && $("soundFileInput").files[0];
+        if (!title || !file || !supabaseClient) return;
+        if (file.size > 1_500_000) {
+          showToast("Файл завеликий (макс 1.5 МБ)");
+          return;
+        }
+        const id = crypto.randomUUID();
+        const ext = (file.name.split(".").pop() || "m4a").toLowerCase();
+        const path = `sounds/${id}.${ext}`;
+        const { error } = await supabaseClient.storage.from("note_photos").upload(path, file, { contentType: file.type || "audio/mp4", upsert: true });
+        if (error) {
+          showToast("Помилка завантаження");
+          return;
+        }
+        const { data: pub } = supabaseClient.storage.from("note_photos").getPublicUrl(path);
+        await supabaseClient.from("sound_clips").upsert({
+          id,
+          title,
+          audio_url: pub.publicUrl,
+          duration_ms: 5000,
+          created_by: state.playerName || "iPhone",
+        });
+        $("soundTitleInput").value = "";
+        $("soundFileInput").value = "";
+        await loadWebSounds();
+        showToast("Звук збережено!");
+      });
+    }
+  }
+
   // Boot
   initThemeAndSplash();
   initFunAndTools();
+  initCommunityTools();
   initPlatform();
   initTabs();
   bindEvents();
   loadMusicLibrary();
   loadSecondHandData();
+  loadWebQuotes();
 })();

@@ -10,7 +10,7 @@
   <title>ΛСВМ</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="./styles.css?v=20261226d" />
+  <link rel="stylesheet" href="./styles.css?v=20261228a" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -398,15 +398,70 @@
 
       <!-- TAB 4: FUN & TOOLS (Wheel, Coin Flip, Imposter) -->
       <section id="viewFun" class="tab-view">
-        <div class="sub-pill-row">
-          <button class="sub-pill active" data-fun="funWheelPanel">🎡 Колесо</button>
+        <div class="sub-pill-row" style="flex-wrap:wrap;">
+          <button class="sub-pill active" data-fun="funQuotesPanel">💬 Цитати</button>
+          <button class="sub-pill" data-fun="funWishlistPanel">👍 Вішліст</button>
+          <button class="sub-pill" data-fun="funSoundboardPanel">🔊 Звуки</button>
+          <button class="sub-pill" data-fun="funWheelPanel">🎡 Колесо</button>
           <button class="sub-pill" data-fun="funCoinPanel">🪙 Монетка</button>
           <button class="sub-pill" data-fun="funImposterPanel">🕵️ Імпостер</button>
           <button class="sub-pill" data-fun="funHeroesPanel">⚔️ Герої</button>
         </div>
 
+        <!-- Quotes -->
+        <div id="funQuotesPanel" class="stack">
+          <div class="card stack-sm">
+            <div class="row-between">
+              <span class="label-small accent">ВИПАДКОВА ЦИТАТА</span>
+              <button id="btnQuoteRandom" class="btn btn-secondary">🎲 Ще</button>
+            </div>
+            <div id="quoteRandomText" class="title-md" style="font-style:italic;">Завантаження…</div>
+            <div id="quoteRandomAuthor" class="label-small accent"></div>
+          </div>
+          <div class="card stack-sm">
+            <input id="quoteTextInput" class="input" type="text" placeholder="Цитата…" />
+            <div class="row">
+              <input id="quoteAuthorInput" class="input" type="text" placeholder="Хто сказав" />
+              <button id="btnQuoteAdd" class="btn btn-primary">＋</button>
+            </div>
+          </div>
+          <div id="quotesListBox" class="stack-sm"></div>
+        </div>
+
+        <!-- Wishlist -->
+        <div id="funWishlistPanel" class="stack hidden">
+          <div class="card stack-sm">
+            <input id="wishTitleInput" class="input" type="text" placeholder="Куди піти / ідея…" />
+            <textarea id="wishBodyInput" class="input" rows="2" placeholder="Опис (необов'язково)"></textarea>
+            <div class="row">
+              <label class="btn btn-secondary" style="flex:1;text-align:center;cursor:pointer;">
+                📷 <span id="wishPhotoBtnText">Фото</span>
+                <input id="wishPhotoInput" type="file" accept="image/*" style="display:none;" />
+              </label>
+              <select id="wishGroupSelect" class="input hidden" style="flex:1;">
+                <option value="Усім">Усім</option>
+                <option value="Олухи">Олухи</option>
+              </select>
+            </div>
+            <button id="btnWishAdd" class="btn btn-primary">Додати у вішліст</button>
+          </div>
+          <div id="wishlistListBox" class="stack-sm"></div>
+        </div>
+
+        <!-- Soundboard -->
+        <div id="funSoundboardPanel" class="stack hidden">
+          <div class="card stack-sm">
+            <input id="soundTitleInput" class="input" type="text" placeholder="Назва звуку" maxlength="26" />
+            <div class="row">
+              <input id="soundFileInput" class="input" type="file" accept="audio/*,video/*" style="flex:1;" />
+              <button id="btnSoundAdd" class="btn btn-primary">＋</button>
+            </div>
+          </div>
+          <div id="soundClipsBox" class="stack-sm"></div>
+        </div>
+
         <!-- Wheel of Fortune -->
-        <div id="funWheelPanel" class="stack">
+        <div id="funWheelPanel" class="stack hidden">
           <div class="wheel-wrap">
             <div class="wheel-pointer"></div>
             <canvas id="wheelCanvas" width="320" height="320"></canvas>
@@ -546,6 +601,7 @@
     <div class="modal-card stack-sm center">
       <h3 class="title-lg accent">Профіль</h3>
       <div id="profileAvatarPreview" class="avatar-circle-lg">Λ</div>
+      <div id="profileStatsBox" class="stack-sm" style="width:100%;"></div>
       <label class="btn btn-secondary" style="cursor:pointer;">
         📷 Завантажити фото
         <input id="profilePhotoInput" type="file" accept="image/*" style="display:none;" />
@@ -604,7 +660,6 @@
       <img id="notePhotoPreview" class="hidden" style="width:100%;max-height:150px;object-fit:cover;border-radius:12px;" alt="" />
       <select id="noteGroupSelect" class="input">
         <option value="Усім">Усім</option>
-        <option value="Свої">Свої</option>
         <option value="Олухи">Олухи</option>
       </select>
       <div class="row">
@@ -692,6 +747,6 @@
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./config.js"></script>
-  <script src="./app.js?v=20261226d"></script>
+  <script src="./app.js?v=20261228a"></script>
 </body>
 </html>
