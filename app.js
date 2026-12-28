@@ -464,6 +464,11 @@
         const card = document.createElement("div");
         card.className = "store-card";
         const hasLoc = n.latitude != null && n.longitude != null;
+        const isWish = (n.note_kind || "NOTE").toUpperCase() === "WISH";
+        if (isWish) {
+          card.style.borderColor = "rgba(245, 158, 11, 0.55)";
+          card.style.background = "linear-gradient(135deg, var(--surface), rgba(245, 158, 11, 0.14))";
+        }
         const author = n.created_by ? `від ${escapeHtml(n.created_by)}` : "";
         const likesArr = Array.isArray(n.likes_json) ? n.likes_json : [];
         const dislikesArr = Array.isArray(n.dislikes_json) ? n.dislikes_json : [];
@@ -478,8 +483,8 @@
             ${thumb}
             <div style="flex:1;min-width:0;">
               <div class="row-between">
-                <strong class="title-md">${hasLoc ? "📍 " : ""}${escapeHtml(n.title)}</strong>
-                <span class="badge badge-muted">${escapeHtml(n.visibility_group || "Усім")}</span>
+                <strong class="title-md">${isWish ? "✨ " : (hasLoc ? "📍 " : "")}${escapeHtml(n.title)}</strong>
+                <span class="badge badge-muted">${isWish ? "ІДЕЯ" : escapeHtml(n.visibility_group || "Усім")}</span>
               </div>
               ${n.body ? `<p class="muted">${escapeHtml(n.body)}</p>` : ""}
               <div>${author ? `<span class="author-tag">${author}</span>` : ""}${votesHtml}</div>
@@ -2114,6 +2119,7 @@
         photo_url: photoUrl,
         marker_color: state.draftNoteColor || "#E05263",
         expires_at: expiresAt,
+        note_kind: $("noteKindSelect") ? $("noteKindSelect").value : "NOTE",
       };
       btn.disabled = false;
       $("noteEditorModal").classList.add("hidden");

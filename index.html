@@ -10,7 +10,7 @@
   <title>ΛСВМ</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="./styles.css?v=20261229b" />
+  <link rel="stylesheet" href="./styles.css?v=20261229c" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -644,6 +644,10 @@
   <div id="noteEditorModal" class="modal hidden">
     <div class="modal-card stack-sm">
       <h3 class="title-lg accent">Нова нотатка</h3>
+      <select id="noteKindSelect" class="input">
+        <option value="NOTE">📝 Нотатка</option>
+        <option value="WISH">✨ Бажання / Пропозиція</option>
+      </select>
       <input id="noteTitleInput" class="input" type="text" placeholder="Назва" />
       <textarea id="noteBodyInput" class="input" rows="3" placeholder="Нотатка"></textarea>
       <div class="row">
@@ -762,6 +766,6 @@
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./config.js"></script>
-  <script src="./app.js?v=20261229b"></script>
+  <script src="./app.js?v=20261229c"></script>
 </body>
 </html>
