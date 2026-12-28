@@ -443,6 +443,12 @@
     } catch (_) {}
   }
 
+  function formatVoteDisplay(arr) {
+    if (!Array.isArray(arr)) return "0";
+    const ov = arr.find((x) => typeof x === "string" && x.startsWith("__disp__:"));
+    return ov ? ov.slice(9) : String(arr.length);
+  }
+
   function renderSharedNotes() {
     const toggleBtn = $("btnToggleNotesMap");
     if (toggleBtn && state.notesMapMode) {
@@ -459,6 +465,11 @@
         card.className = "store-card";
         const hasLoc = n.latitude != null && n.longitude != null;
         const author = n.created_by ? `від ${escapeHtml(n.created_by)}` : "";
+        const likesArr = Array.isArray(n.likes_json) ? n.likes_json : [];
+        const dislikesArr = Array.isArray(n.dislikes_json) ? n.dislikes_json : [];
+        const votesHtml = (likesArr.length || dislikesArr.length)
+          ? `<span class="author-tag" style="margin-left:8px;">👍 ${escapeHtml(formatVoteDisplay(likesArr))} &nbsp;👎 ${escapeHtml(formatVoteDisplay(dislikesArr))}</span>`
+          : "";
         const thumb = n.photo_url
           ? `<img src="${escapeHtml(n.photo_url)}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:10px;flex-shrink:0;" />`
           : "";
@@ -471,7 +482,7 @@
                 <span class="badge badge-muted">${escapeHtml(n.visibility_group || "Усім")}</span>
               </div>
               ${n.body ? `<p class="muted">${escapeHtml(n.body)}</p>` : ""}
-              ${author ? `<span class="author-tag">${author}</span>` : ""}
+              <div>${author ? `<span class="author-tag">${author}</span>` : ""}${votesHtml}</div>
             </div>
           </div>
         `;
