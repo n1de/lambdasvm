@@ -1,1 +1,8 @@
-[]
+{
+  "humanaCycle": {
+    "currentCycleStart": "2027-01-11",
+    "cycleLengthDays": 35,
+    "finalSalePriceUah": 26
+  },
+  "stores": []
+}
