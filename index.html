@@ -10,7 +10,7 @@
   <title>ΛСВМ</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="./styles.css?v=20261228a" />
+  <link rel="stylesheet" href="./styles.css?v=20261228b" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -451,13 +451,16 @@
         <!-- Soundboard -->
         <div id="funSoundboardPanel" class="stack hidden">
           <div class="card stack-sm">
-            <input id="soundTitleInput" class="input" type="text" placeholder="Назва звуку" maxlength="26" />
+            <div class="row">
+              <input id="soundEmojiInput" class="input" type="text" value="🔊" maxlength="4" style="width:64px;text-align:center;" />
+              <input id="soundTitleInput" class="input" type="text" placeholder="Назва звуку" maxlength="26" style="flex:1;" />
+            </div>
             <div class="row">
               <input id="soundFileInput" class="input" type="file" accept="audio/*,video/*" style="flex:1;" />
               <button id="btnSoundAdd" class="btn btn-primary">＋</button>
             </div>
           </div>
-          <div id="soundClipsBox" class="stack-sm"></div>
+          <div id="soundClipsBox" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>
         </div>
 
         <!-- Wheel of Fortune -->
@@ -747,6 +750,6 @@
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./config.js"></script>
-  <script src="./app.js?v=20261228a"></script>
+  <script src="./app.js?v=20261228b"></script>
 </body>
 </html>

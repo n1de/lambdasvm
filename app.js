@@ -3108,21 +3108,45 @@
     } catch (_) {}
   }
 
+  function playWebTrombone() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new Ctx();
+      const notes = [392, 369.99, 349.23, 329.63];
+      let t = ctx.currentTime;
+      notes.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(f, t);
+        const dur = idx === 3 ? 0.55 : 0.26;
+        if (idx === 3) osc.frequency.linearRampToValueAtTime(f * 0.92, t + dur);
+        gain.gain.setValueAtTime(0.16, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(t); osc.stop(t + dur);
+        t += dur;
+      });
+    } catch (_) {}
+  }
+
   function renderWebSounds() {
     const box = $("soundClipsBox");
     if (!box) return;
-    if (!webSounds.length) {
-      box.innerHTML = `<p class="muted">Поки немає своїх звуків — додай аудіо або кліп!</p>`;
-      return;
-    }
     box.innerHTML = "";
+    const tromboneBtn = document.createElement("button");
+    tromboneBtn.className = "btn btn-secondary";
+    tromboneBtn.style.cssText = "flex-direction:column;align-items:flex-start;padding:12px;height:76px;justify-content:space-between;";
+    tromboneBtn.innerHTML = `<span style="font-size:20px;">🎺</span><span style="font-weight:700;">Тромбон</span>`;
+    tromboneBtn.addEventListener("click", playWebTrombone);
+    box.appendChild(tromboneBtn);
+
     webSounds.forEach((s) => {
       const btn = document.createElement("button");
       btn.className = "btn btn-secondary";
-      btn.style.width = "100%";
-      btn.style.justifyContent = "space-between";
-      const sec = ((s.duration_ms || 0) / 1000).toFixed(1);
-      btn.innerHTML = `<span>🔊 ${escapeHtml(s.title)}</span><span class="label-small">${sec}с · ${escapeHtml(s.created_by || "friend")}</span>`;
+      btn.style.cssText = "flex-direction:column;align-items:flex-start;padding:12px;height:76px;justify-content:space-between;overflow:hidden;";
+      const emoji = s.icon_emoji || "🔊";
+      btn.innerHTML = `<span style="font-size:20px;">${escapeHtml(emoji)}</span><span style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;text-align:left;">${escapeHtml(s.title)}</span>`;
       btn.addEventListener("click", () => {
         if (webSoundAudio) { webSoundAudio.pause(); webSoundAudio = null; }
         webSoundAudio = new Audio(s.audio_url);
@@ -3235,6 +3259,7 @@
           id,
           title,
           audio_url: pub.publicUrl,
+          icon_emoji: ($("soundEmojiInput").value || "🔊").trim() || "🔊",
           duration_ms: 5000,
           created_by: state.playerName || "iPhone",
         });
