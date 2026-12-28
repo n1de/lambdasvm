@@ -433,7 +433,9 @@
         .from("shared_notes")
         .select("*")
         .order("updated_at", { ascending: false });
+      const nowMs = Date.now();
       state.sharedNotes = (data || []).filter((n) => {
+        if (n.expires_at && new Date(n.expires_at).getTime() < nowMs) return false;
         const g = n.visibility_group || "Усім";
         return g === "Усім" || state.groups.includes(g);
       });
@@ -2083,6 +2085,13 @@
           }
         } catch (_) {}
       }
+      const ttlMode = $("noteTtlSelect") ? $("noteTtlSelect").value : "FOREVER";
+      let expiresAt = null;
+      if (ttlMode === "7D") expiresAt = new Date(Date.now() + 7 * 86400000).toISOString();
+      else if (ttlMode === "30D") expiresAt = new Date(Date.now() + 30 * 86400000).toISOString();
+      else if (ttlMode === "CUSTOM" && $("noteExpireDateInput") && $("noteExpireDateInput").value) {
+        expiresAt = new Date($("noteExpireDateInput").value + "T23:59:59").toISOString();
+      }
       const item = {
         id: noteId,
         title,
@@ -2093,6 +2102,7 @@
         created_by: state.playerName || "iPhone",
         photo_url: photoUrl,
         marker_color: state.draftNoteColor || "#E05263",
+        expires_at: expiresAt,
       };
       btn.disabled = false;
       $("noteEditorModal").classList.add("hidden");
@@ -3152,11 +3162,48 @@
         webSoundAudio = new Audio(s.audio_url);
         webSoundAudio.play().catch(() => showToast("Не вдалося відтворити"));
       });
+      btn.addEventListener("contextmenu", async (ev) => {
+        ev.preventDefault();
+        try {
+          const resp = await fetch(s.audio_url);
+          const blob = await resp.blob();
+          const file = new File([blob], `${(s.title || "sound").replace(/\s+/g, "_")}.m4a`, { type: "audio/mp4" });
+          if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: s.title });
+          } else {
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = file.name;
+            a.click();
+          }
+        } catch (_) {
+          window.open(s.audio_url, "_blank");
+        }
+      });
       box.appendChild(btn);
     });
   }
 
   function initCommunityTools() {
+    if ($("noteTtlSelect")) {
+      $("noteTtlSelect").addEventListener("change", () => {
+        if ($("noteExpireDateInput")) {
+          $("noteExpireDateInput").classList.toggle("hidden", $("noteTtlSelect").value !== "CUSTOM");
+        }
+      });
+    }
+    if ($("fullscreenPhotoModal")) {
+      $("fullscreenPhotoModal").addEventListener("click", () => $("fullscreenPhotoModal").classList.add("hidden"));
+    }
+    if ($("noteDetailPhoto")) {
+      $("noteDetailPhoto").style.cursor = "zoom-in";
+      $("noteDetailPhoto").addEventListener("click", () => {
+        if ($("noteDetailPhoto").src) {
+          $("fullscreenPhotoImg").src = $("noteDetailPhoto").src;
+          $("fullscreenPhotoModal").classList.remove("hidden");
+        }
+      });
+    }
     if ($("btnQuoteRandom")) {
       $("btnQuoteRandom").addEventListener("click", renderWebQuotes);
     }

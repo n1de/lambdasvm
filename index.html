@@ -10,7 +10,7 @@
   <title>ΛСВМ</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="./styles.css?v=20261228b" />
+  <link rel="stylesheet" href="./styles.css?v=20261229a" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -40,6 +40,11 @@
         <span id="connBadge" class="badge badge-muted">Офлайн</span>
       </div>
     </header>
+
+    <!-- Fullscreen Photo Lightbox -->
+    <div id="fullscreenPhotoModal" class="modal hidden" style="background:rgba(0,0,0,0.95);z-index:9999;">
+      <img id="fullscreenPhotoImg" style="max-width:96vw;max-height:88vh;object-fit:contain;border-radius:10px;" alt="" />
+    </div>
 
     <!-- Toast Banner -->
     <div id="toastBanner" class="toast hidden" role="status"></div>
@@ -661,6 +666,13 @@
         <input id="notePhotoInput" type="file" accept="image/*" style="display:none;" />
       </label>
       <img id="notePhotoPreview" class="hidden" style="width:100%;max-height:150px;object-fit:cover;border-radius:12px;" alt="" />
+      <select id="noteTtlSelect" class="input">
+        <option value="FOREVER">Термін: Назавжди</option>
+        <option value="7D">Термін: 7 днів</option>
+        <option value="30D">Термін: 30 днів</option>
+        <option value="CUSTOM">Термін: Своя дата…</option>
+      </select>
+      <input id="noteExpireDateInput" class="input hidden" type="date" />
       <select id="noteGroupSelect" class="input">
         <option value="Усім">Усім</option>
         <option value="Олухи">Олухи</option>
@@ -750,6 +762,6 @@
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./config.js"></script>
-  <script src="./app.js?v=20261228b"></script>
+  <script src="./app.js?v=20261229a"></script>
 </body>
 </html>
