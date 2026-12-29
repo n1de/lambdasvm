@@ -47,6 +47,12 @@
     playerId: storedId,
     playerName: localStorage.getItem("lsvm_nickname") || "",
     avatarUrl: localStorage.getItem("lsvm_avatar") || "",
+    coins: parseInt(localStorage.getItem("lsvm_coins") || "0", 10) || 0,
+    ownedCosmetics: JSON.parse(localStorage.getItem("lsvm_owned_cosmetics") || "[]"),
+    avatarFrame: localStorage.getItem("lsvm_avatar_frame") || "none",
+    nickStyle: localStorage.getItem("lsvm_nick_style") || "none",
+    customTag: localStorage.getItem("lsvm_custom_tag") || "",
+    tagStyle: localStorage.getItem("lsvm_tag_style") || "none",
     musicNick: localStorage.getItem("lsvm_music_nick") || localStorage.getItem("lsvm_nickname") || "Гравець",
     canSecondHand: localStorage.getItem("lsvm_can_sh") === "1",
     canNotes: localStorage.getItem("lsvm_can_notes") === "1",
@@ -324,9 +330,43 @@
     } catch (_) {}
   }
 
+  const SHOP_CATALOG = [
+    { id: "none", cat: "AVATAR_FRAME", title: "Звичайна", price: 0 },
+    { id: "frame_neon", cat: "AVATAR_FRAME", title: "Неон теми", price: 50 },
+    { id: "frame_gold", cat: "AVATAR_FRAME", title: "Золото", price: 120 },
+    { id: "frame_fire_ice", cat: "AVATAR_FRAME", title: "Вогонь і лід", price: 150 },
+    { id: "frame_rainbow", cat: "AVATAR_FRAME", title: "Райдужна RGB", price: 300 },
+    { id: "none", cat: "NICK_STYLE", title: "Звичайний", price: 0 },
+    { id: "nick_red", cat: "NICK_STYLE", title: "Червоний неон", price: 60 },
+    { id: "nick_lime", cat: "NICK_STYLE", title: "Лайм", price: 60 },
+    { id: "nick_gold", cat: "NICK_STYLE", title: "Золотий", price: 120 },
+    { id: "nick_rainbow", cat: "NICK_STYLE", title: "Райдужний", price: 250 },
+    { id: "none", cat: "TAG_STYLE", title: "Без тегу", price: 0 },
+    { id: "tag_red", cat: "TAG_STYLE", title: "Червона рамка", price: 100 },
+    { id: "tag_gold", cat: "TAG_STYLE", title: "Золота рамка", price: 140 },
+    { id: "tag_purple", cat: "TAG_STYLE", title: "Фіолетова рамка", price: 120 },
+    { id: "tag_rainbow", cat: "TAG_STYLE", title: "Райдужна рамка", price: 280 },
+  ];
+
+  function styledNameHtml(nick, nickStyle, customTag, tagStyle) {
+    const nCls = nickStyle && nickStyle !== "none" ? `nick-${nickStyle}` : "";
+    const tag = (customTag || "").trim().slice(0, 12);
+    const tHtml = tag && tagStyle && tagStyle !== "none"
+      ? `<span class="tag-pill tag-${escapeHtml(tagStyle)}">${escapeHtml(tag)}</span>`
+      : "";
+    return `<span class="${escapeHtml(nCls)}">${escapeHtml(nick || "Гравець")}</span>${tHtml}`;
+  }
+
+  function applyFrameClass(el, frameId) {
+    if (!el) return;
+    el.classList.remove("frame-frame_neon", "frame-frame_gold", "frame-frame_fire_ice", "frame-frame_rainbow");
+    if (frameId && frameId !== "none") el.classList.add(`frame-${frameId}`);
+  }
+
   function renderTopAvatar() {
     const el = $("topAvatarBadge");
     if (!el) return;
+    applyFrameClass(el, state.avatarFrame);
     if (state.avatarUrl && state.avatarUrl.startsWith("http")) {
       el.innerHTML = `<img src="${escapeHtml(state.avatarUrl)}" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;display:block;" />`;
     } else if (state.avatarUrl) {
@@ -408,6 +448,19 @@
       const matchedGroups = (allGroups || []).filter((g) => myGroupNames.includes(g.name));
 
       state.canSecondHand = Boolean(userRow.can_secondhand) || matchedGroups.some((g) => g.can_secondhand);
+      state.coins = Number(userRow.coins || 0);
+      state.ownedCosmetics = Array.isArray(userRow.owned_cosmetics_json) ? userRow.owned_cosmetics_json : [];
+      state.avatarFrame = userRow.avatar_frame || "none";
+      state.nickStyle = userRow.nick_style || "none";
+      state.customTag = userRow.custom_tag || "";
+      state.tagStyle = userRow.tag_style || "none";
+      localStorage.setItem("lsvm_coins", String(state.coins));
+      localStorage.setItem("lsvm_owned_cosmetics", JSON.stringify(state.ownedCosmetics));
+      localStorage.setItem("lsvm_avatar_frame", state.avatarFrame);
+      localStorage.setItem("lsvm_nick_style", state.nickStyle);
+      localStorage.setItem("lsvm_custom_tag", state.customTag);
+      localStorage.setItem("lsvm_tag_style", state.tagStyle);
+      renderTopAvatar();
       state.canNotes = Boolean(userRow.can_notes) || matchedGroups.some((g) => g.can_notes);
       state.canCreateNotes = matchedGroups.some((g) => g.can_create_notes);
       state.canPickNoteGroup = matchedGroups.some((g) => g.can_pick_note_group);
@@ -1873,25 +1926,110 @@
 
     let draftProfilePhoto = null;
     let draftProfileAvatar = "";
+    let cropImg = null;
+    let cropZoom = 1;
+    let cropOffX = 0;
+    let cropOffY = 0;
+    let cropDragging = false;
+    let cropLastX = 0;
+    let cropLastY = 0;
 
     renderTopAvatar();
 
+    function drawCropCanvas() {
+      const cvs = $("profileCropCanvas");
+      if (!cvs || !cropImg) return;
+      const ctx = cvs.getContext("2d");
+      const size = cvs.width;
+      ctx.clearRect(0, 0, size, size);
+      const baseScale = Math.max(size / cropImg.width, size / cropImg.height);
+      const s = baseScale * cropZoom;
+      const drawW = cropImg.width * s;
+      const drawH = cropImg.height * s;
+      const dx = (size - drawW) / 2 + cropOffX;
+      const dy = (size - drawH) / 2 + cropOffY;
+      ctx.drawImage(cropImg, dx, dy, drawW, drawH);
+    }
+
+    function exportCroppedAvatarBlob() {
+      return new Promise((resolve) => {
+        const cvs = $("profileCropCanvas");
+        if (!cvs || !cropImg) return resolve(null);
+        const out = document.createElement("canvas");
+        out.width = 256;
+        out.height = 256;
+        const ctx = out.getContext("2d");
+        const ratio = 256 / cvs.width;
+        const baseScale = Math.max(cvs.width / cropImg.width, cvs.height / cropImg.height);
+        const s = baseScale * cropZoom * ratio;
+        const drawW = cropImg.width * s;
+        const drawH = cropImg.height * s;
+        const dx = (256 - drawW) / 2 + cropOffX * ratio;
+        const dy = (256 - drawH) / 2 + cropOffY * ratio;
+        ctx.drawImage(cropImg, dx, dy, drawW, drawH);
+        out.toBlob((blob) => resolve(blob), "image/jpeg", 0.82);
+      });
+    }
+
+    const cropCvs = $("profileCropCanvas");
+    if (cropCvs) {
+      cropCvs.addEventListener("pointerdown", (e) => {
+        cropDragging = true;
+        cropLastX = e.clientX;
+        cropLastY = e.clientY;
+        cropCvs.setPointerCapture(e.pointerId);
+      });
+      cropCvs.addEventListener("pointermove", (e) => {
+        if (!cropDragging) return;
+        cropOffX += e.clientX - cropLastX;
+        cropOffY += e.clientY - cropLastY;
+        cropLastX = e.clientX;
+        cropLastY = e.clientY;
+        drawCropCanvas();
+      });
+      cropCvs.addEventListener("pointerup", () => { cropDragging = false; });
+      cropCvs.addEventListener("pointercancel", () => { cropDragging = false; });
+    }
+    if ($("profileCropZoom")) {
+      $("profileCropZoom").addEventListener("input", (e) => {
+        cropZoom = parseFloat(e.target.value) || 1;
+        drawCropCanvas();
+      });
+    }
+
     function renderProfilePreview() {
       const box = $("profileAvatarPreview");
-      if (!box) return;
-      if (draftProfilePhoto) {
-        box.innerHTML = `<img src="${URL.createObjectURL(draftProfilePhoto)}" alt="" />`;
-      } else if (draftProfileAvatar && draftProfileAvatar.startsWith("http")) {
-        box.innerHTML = `<img src="${escapeHtml(draftProfileAvatar)}" alt="" />`;
-      } else if (draftProfileAvatar) {
-        box.textContent = draftProfileAvatar;
-      } else {
-        box.textContent = ($("profileNickInput").value || state.playerName || "Λ").slice(0, 1).toUpperCase();
+      if (box) {
+        applyFrameClass(box, state.avatarFrame);
+        if (draftProfileAvatar && draftProfileAvatar.startsWith("http")) {
+          box.innerHTML = `<img src="${escapeHtml(draftProfileAvatar)}" alt="" />`;
+        } else if (draftProfileAvatar) {
+          box.textContent = draftProfileAvatar;
+        } else {
+          box.textContent = ($("profileNickInput").value || state.playerName || "Λ").slice(0, 1).toUpperCase();
+        }
+      }
+      if ($("profileStyledName")) {
+        $("profileStyledName").innerHTML = styledNameHtml(
+          $("profileNickInput").value || state.playerName || "Гравець",
+          state.nickStyle,
+          state.customTag,
+          state.tagStyle
+        );
+      }
+      if ($("profileCoinsPill")) {
+        $("profileCoinsPill").textContent = `🪙 ${state.coins} коїнів`;
       }
     }
 
     $("btnOpenWebProfile").addEventListener("click", () => {
       draftProfilePhoto = null;
+      cropImg = null;
+      cropZoom = 1;
+      cropOffX = 0;
+      cropOffY = 0;
+      if ($("profileCropBox")) $("profileCropBox").classList.add("hidden");
+      if ($("profileCropZoom")) $("profileCropZoom").value = "1";
       draftProfileAvatar = state.avatarUrl || "";
       $("profileNickInput").value = state.playerName || "";
       $("profilePhotoInput").value = "";
@@ -1899,18 +2037,30 @@
       $("profileModal").classList.remove("hidden");
       loadWebProfileStats();
     });
+    if ($("btnProfileOpenShop")) {
+      $("btnProfileOpenShop").addEventListener("click", () => {
+        $("profileModal").classList.add("hidden");
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === "viewFun"));
+        document.querySelectorAll(".tab-view").forEach((v) => v.classList.toggle("active", v.id === "viewFun"));
+        const shopPill = document.querySelector('[data-fun="funShopPanel"]');
+        if (shopPill) shopPill.click();
+      });
+    }
     $("profilePhotoInput").addEventListener("change", (e) => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
       draftProfilePhoto = f;
-      renderProfilePreview();
-    });
-    document.querySelectorAll(".profile-emoji-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        draftProfilePhoto = null;
-        draftProfileAvatar = btn.dataset.emoji || "";
-        renderProfilePreview();
-      });
+      const img = new Image();
+      img.onload = () => {
+        cropImg = img;
+        cropZoom = 1;
+        cropOffX = 0;
+        cropOffY = 0;
+        if ($("profileCropZoom")) $("profileCropZoom").value = "1";
+        if ($("profileCropBox")) $("profileCropBox").classList.remove("hidden");
+        drawCropCanvas();
+      };
+      img.src = URL.createObjectURL(f);
     });
     $("btnProfileCancel").addEventListener("click", () => $("profileModal").classList.add("hidden"));
     $("btnProfileSave").addEventListener("click", async () => {
@@ -1920,7 +2070,7 @@
       btn.disabled = true;
       let finalAvatar = draftProfileAvatar;
       if (draftProfilePhoto && supabaseClient) {
-        const blob = await compressWebImageToBlob(draftProfilePhoto, 256, 0.78);
+        const blob = cropImg ? await exportCroppedAvatarBlob() : await compressWebImageToBlob(draftProfilePhoto, 256, 0.80);
         if (blob) {
           const path = `avatars/${state.playerId}.jpg`;
           const { error } = await supabaseClient.storage.from("note_photos").upload(path, blob, { contentType: "image/jpeg", upsert: true });
@@ -1942,6 +2092,121 @@
       $("profileModal").classList.add("hidden");
       showToast("Профіль збережено");
     });
+
+    // --- Web Cosmetics Shop ---
+    let shopActiveCat = "AVATAR_FRAME";
+    async function saveWebCosmetics(patch, toastMsg) {
+      Object.assign(state, patch);
+      localStorage.setItem("lsvm_coins", String(state.coins));
+      localStorage.setItem("lsvm_owned_cosmetics", JSON.stringify(state.ownedCosmetics));
+      localStorage.setItem("lsvm_avatar_frame", state.avatarFrame);
+      localStorage.setItem("lsvm_nick_style", state.nickStyle);
+      localStorage.setItem("lsvm_custom_tag", state.customTag);
+      localStorage.setItem("lsvm_tag_style", state.tagStyle);
+      renderTopAvatar();
+      renderWebShop();
+      if (supabaseClient) {
+        await supabaseClient.from("app_users").update({
+          coins: state.coins,
+          owned_cosmetics_json: state.ownedCosmetics,
+          avatar_frame: state.avatarFrame,
+          nick_style: state.nickStyle,
+          custom_tag: state.customTag,
+          tag_style: state.tagStyle,
+        }).eq("id", state.playerId);
+      }
+      if (toastMsg) showToast(toastMsg);
+    }
+
+    function renderWebShop() {
+      if ($("shopCoinsBadge")) $("shopCoinsBadge").textContent = `🪙 ${state.coins}`;
+      const prevAv = $("shopPreviewAvatar");
+      if (prevAv) {
+        applyFrameClass(prevAv, state.avatarFrame);
+        if (state.avatarUrl && state.avatarUrl.startsWith("http")) {
+          prevAv.innerHTML = `<img src="${escapeHtml(state.avatarUrl)}" alt="" />`;
+        } else {
+          prevAv.textContent = (state.playerName || "Λ").slice(0, 1).toUpperCase();
+        }
+      }
+      if ($("shopPreviewName")) {
+        $("shopPreviewName").innerHTML = styledNameHtml(
+          state.playerName || "Гравець",
+          state.nickStyle,
+          state.customTag || (state.tagStyle !== "none" ? "кабан" : ""),
+          state.tagStyle
+        );
+      }
+      if ($("shopTagInputRow")) {
+        $("shopTagInputRow").classList.toggle("hidden", shopActiveCat !== "TAG_STYLE");
+      }
+      if ($("shopTagInput") && $("shopTagInput").value !== state.customTag) {
+        $("shopTagInput").value = state.customTag || "";
+      }
+      const list = $("shopItemsList");
+      if (!list) return;
+      const items = SHOP_CATALOG.filter((i) => i.cat === shopActiveCat);
+      list.innerHTML = items.map((item) => {
+        const owned = item.price === 0 || state.ownedCosmetics.includes(item.id);
+        const equipped =
+          (item.cat === "AVATAR_FRAME" && state.avatarFrame === item.id) ||
+          (item.cat === "NICK_STYLE" && state.nickStyle === item.id) ||
+          (item.cat === "TAG_STYLE" && state.tagStyle === item.id);
+        const canAfford = state.coins >= item.price;
+        const previewHtml = item.cat === "NICK_STYLE"
+          ? styledNameHtml(state.playerName || "Гравець", item.id, "", "none")
+          : item.cat === "TAG_STYLE" && item.id !== "none"
+            ? `${escapeHtml(item.title)} <span class="tag-pill tag-${escapeHtml(item.id)}">${escapeHtml(state.customTag || "кабан")}</span>`
+            : escapeHtml(item.title);
+        const btnLabel = equipped ? "✓ Одягнено" : owned ? "Одягнути" : `🪙 ${item.price}`;
+        const btnClass = equipped ? "btn btn-secondary" : owned ? "btn btn-secondary" : "btn btn-primary";
+        const disabled = (!owned && !canAfford) || equipped ? "disabled" : "";
+        return `
+          <div class="card row-between" style="padding:12px;">
+            <div>
+              <div class="title-sm">${previewHtml}</div>
+              <div class="label-small muted">${item.price === 0 ? "Базовий" : `🪙 ${item.price} коїнів`}</div>
+            </div>
+            <button class="${btnClass} shop-action-btn" data-id="${escapeHtml(item.id)}" data-cat="${escapeHtml(item.cat)}" data-price="${item.price}" ${disabled}>${btnLabel}</button>
+          </div>
+        `;
+      }).join("");
+      list.querySelectorAll(".shop-action-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.id;
+          const cat = btn.dataset.cat;
+          const price = parseInt(btn.dataset.price || "0", 10);
+          const owned = price === 0 || state.ownedCosmetics.includes(id);
+          if (!owned && state.coins < price) return showToast("Не вистачає коїнів");
+          const patch = {};
+          if (!owned) {
+            patch.coins = Math.max(0, state.coins - price);
+            patch.ownedCosmetics = [...new Set([...state.ownedCosmetics, id])];
+          }
+          if (cat === "AVATAR_FRAME") patch.avatarFrame = id;
+          if (cat === "NICK_STYLE") patch.nickStyle = id;
+          if (cat === "TAG_STYLE") {
+            patch.tagStyle = id;
+            if (id !== "none" && !state.customTag) patch.customTag = "кабан";
+          }
+          await saveWebCosmetics(patch, owned ? "Одягнено!" : "Куплено та одягнено!");
+        });
+      });
+    }
+
+    document.querySelectorAll(".shop-cat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        shopActiveCat = btn.dataset.cat || "AVATAR_FRAME";
+        document.querySelectorAll(".shop-cat-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        renderWebShop();
+      });
+    });
+    if ($("btnShopSaveTag")) {
+      $("btnShopSaveTag").addEventListener("click", async () => {
+        const clean = ($("shopTagInput").value || "").trim().slice(0, 12);
+        await saveWebCosmetics({ customTag: clean }, "Приписку збережено!");
+      });
+    }
 
     $("btnOnboardingSave").addEventListener("click", async () => {
       const n = $("onboardingNickInput").value.trim();
@@ -2386,9 +2651,10 @@
       btn.addEventListener("click", () => {
         const target = btn.dataset.fun;
         document.querySelectorAll(".sub-pill").forEach((b) => b.classList.toggle("active", b === btn));
-        ["funQuotesPanel", "funWishlistPanel", "funSoundboardPanel", "funWheelPanel", "funCoinPanel", "funImposterPanel", "funHeroesPanel"].forEach((id) => {
+        ["funQuotesPanel", "funShopPanel", "funWishlistPanel", "funSoundboardPanel", "funWheelPanel", "funCoinPanel", "funImposterPanel", "funHeroesPanel"].forEach((id) => {
           $(id).classList.toggle("hidden", id !== target);
         });
+        if (target === "funShopPanel") renderWebShop();
         if (target === "funWheelPanel") drawWebWheel();
         if (target === "funQuotesPanel") loadWebQuotes();
         if (target === "funWishlistPanel") loadWebWishlist();
