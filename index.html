@@ -10,7 +10,7 @@
   <title>ΛСВМ</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="./styles.css?v=20261229d" />
+  <link rel="stylesheet" href="./styles.css?v=20261229e" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -429,14 +429,22 @@
               </div>
             </div>
           </div>
-          <div class="sub-pill-row">
+          <div class="sub-pill-row" style="flex-wrap:wrap;">
             <button class="sub-pill active shop-cat-btn" data-cat="AVATAR_FRAME">Рамки</button>
             <button class="sub-pill shop-cat-btn" data-cat="NICK_STYLE">Нік</button>
             <button class="sub-pill shop-cat-btn" data-cat="TAG_STYLE">Тег</button>
+            <button class="sub-pill shop-cat-btn" data-cat="PROFILE_BANNER">Фон</button>
+            <button class="sub-pill shop-cat-btn" data-cat="WIN_SOUND">Звук</button>
           </div>
           <div id="shopTagInputRow" class="row hidden">
             <input id="shopTagInput" class="input" type="text" placeholder="Приписка (напр. кабан)" maxlength="12" style="flex:1;" />
             <button id="btnShopSaveTag" class="btn btn-primary">ОК</button>
+          </div>
+          <div id="shopBannerUploadRow" class="stack-sm hidden">
+            <label class="btn btn-secondary" style="cursor:pointer;text-align:center;">
+              Обрати та обрізати фото фону (3:1)
+              <input id="shopBannerFileInput" type="file" accept="image/*" style="display:none;" />
+            </label>
           </div>
           <div id="shopItemsList" class="stack-sm"></div>
         </div>
@@ -796,6 +804,6 @@
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./config.js"></script>
-  <script src="./app.js?v=20261229d"></script>
+  <script src="./app.js?v=20261229e"></script>
 </body>
 </html>

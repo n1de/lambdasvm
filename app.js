@@ -53,6 +53,9 @@
     nickStyle: localStorage.getItem("lsvm_nick_style") || "none",
     customTag: localStorage.getItem("lsvm_custom_tag") || "",
     tagStyle: localStorage.getItem("lsvm_tag_style") || "none",
+    profileBanner: localStorage.getItem("lsvm_profile_banner") || "none",
+    bannerUrl: localStorage.getItem("lsvm_banner_url") || "",
+    winSoundUrl: localStorage.getItem("lsvm_win_sound_url") || "",
     musicNick: localStorage.getItem("lsvm_music_nick") || localStorage.getItem("lsvm_nickname") || "Гравець",
     canSecondHand: localStorage.getItem("lsvm_can_sh") === "1",
     canNotes: localStorage.getItem("lsvm_can_notes") === "1",
@@ -334,18 +337,32 @@
     { id: "none", cat: "AVATAR_FRAME", title: "Звичайна", price: 0 },
     { id: "frame_neon", cat: "AVATAR_FRAME", title: "Неон теми", price: 50 },
     { id: "frame_gold", cat: "AVATAR_FRAME", title: "Золото", price: 120 },
+    { id: "frame_double_lambda", cat: "AVATAR_FRAME", title: "Подвійне Λ-кільце", price: 140 },
     { id: "frame_fire_ice", cat: "AVATAR_FRAME", title: "Вогонь і лід", price: 150 },
+    { id: "frame_radar", cat: "AVATAR_FRAME", title: "Радар", price: 180 },
+    { id: "frame_glitch", cat: "AVATAR_FRAME", title: "Глітч-злам", price: 220 },
+    { id: "frame_electric", cat: "AVATAR_FRAME", title: "Електрична дуга", price: 260 },
     { id: "frame_rainbow", cat: "AVATAR_FRAME", title: "Райдужна RGB", price: 300 },
     { id: "none", cat: "NICK_STYLE", title: "Звичайний", price: 0 },
     { id: "nick_red", cat: "NICK_STYLE", title: "Червоний неон", price: 60 },
     { id: "nick_lime", cat: "NICK_STYLE", title: "Лайм", price: 60 },
     { id: "nick_gold", cat: "NICK_STYLE", title: "Золотий", price: 120 },
+    { id: "nick_pulse", cat: "NICK_STYLE", title: "Неон-пульс", price: 180 },
+    { id: "nick_chrome", cat: "NICK_STYLE", title: "Хром / металік", price: 200 },
+    { id: "nick_wave", cat: "NICK_STYLE", title: "Хвильовий перелив", price: 240 },
     { id: "nick_rainbow", cat: "NICK_STYLE", title: "Райдужний", price: 250 },
     { id: "none", cat: "TAG_STYLE", title: "Без тегу", price: 0 },
     { id: "tag_red", cat: "TAG_STYLE", title: "Червона рамка", price: 100 },
-    { id: "tag_gold", cat: "TAG_STYLE", title: "Золота рамка", price: 140 },
     { id: "tag_purple", cat: "TAG_STYLE", title: "Фіолетова рамка", price: 120 },
+    { id: "tag_gold", cat: "TAG_STYLE", title: "Золота рамка", price: 140 },
     { id: "tag_rainbow", cat: "TAG_STYLE", title: "Райдужна рамка", price: 280 },
+    { id: "none", cat: "PROFILE_BANNER", title: "Стандартний", price: 0 },
+    { id: "banner_grid", cat: "PROFILE_BANNER", title: "Неон-сітка", price: 100 },
+    { id: "banner_scanline", cat: "PROFILE_BANNER", title: "Сканлайн", price: 140 },
+    { id: "banner_glitch", cat: "PROFILE_BANNER", title: "Глітч-градієнт", price: 180 },
+    { id: "banner_cyber", cat: "PROFILE_BANNER", title: "Кібер-хвиля", price: 220 },
+    { id: "banner_custom", cat: "PROFILE_BANNER", title: "Свій банер із фото (3:1)", price: 600 },
+    { id: "win_sound_slot", cat: "WIN_SOUND", title: "Особистий звук перемоги", price: 300 },
   ];
 
   function styledNameHtml(nick, nickStyle, customTag, tagStyle) {
@@ -359,7 +376,10 @@
 
   function applyFrameClass(el, frameId) {
     if (!el) return;
-    el.classList.remove("frame-frame_neon", "frame-frame_gold", "frame-frame_fire_ice", "frame-frame_rainbow");
+    el.classList.remove(
+      "frame-frame_neon", "frame-frame_gold", "frame-frame_fire_ice", "frame-frame_rainbow",
+      "frame-frame_double_lambda", "frame-frame_radar", "frame-frame_glitch", "frame-frame_electric"
+    );
     if (frameId && frameId !== "none") el.classList.add(`frame-${frameId}`);
   }
 
@@ -454,12 +474,18 @@
       state.nickStyle = userRow.nick_style || "none";
       state.customTag = userRow.custom_tag || "";
       state.tagStyle = userRow.tag_style || "none";
+      state.profileBanner = userRow.profile_banner || "none";
+      state.bannerUrl = userRow.banner_url || "";
+      state.winSoundUrl = userRow.win_sound_url || "";
       localStorage.setItem("lsvm_coins", String(state.coins));
       localStorage.setItem("lsvm_owned_cosmetics", JSON.stringify(state.ownedCosmetics));
       localStorage.setItem("lsvm_avatar_frame", state.avatarFrame);
       localStorage.setItem("lsvm_nick_style", state.nickStyle);
       localStorage.setItem("lsvm_custom_tag", state.customTag);
       localStorage.setItem("lsvm_tag_style", state.tagStyle);
+      localStorage.setItem("lsvm_profile_banner", state.profileBanner);
+      localStorage.setItem("lsvm_banner_url", state.bannerUrl);
+      localStorage.setItem("lsvm_win_sound_url", state.winSoundUrl);
       renderTopAvatar();
       state.canNotes = Boolean(userRow.can_notes) || matchedGroups.some((g) => g.can_notes);
       state.canCreateNotes = matchedGroups.some((g) => g.can_create_notes);
@@ -2103,6 +2129,9 @@
       localStorage.setItem("lsvm_nick_style", state.nickStyle);
       localStorage.setItem("lsvm_custom_tag", state.customTag);
       localStorage.setItem("lsvm_tag_style", state.tagStyle);
+      localStorage.setItem("lsvm_profile_banner", state.profileBanner);
+      localStorage.setItem("lsvm_banner_url", state.bannerUrl);
+      localStorage.setItem("lsvm_win_sound_url", state.winSoundUrl);
       renderTopAvatar();
       renderWebShop();
       if (supabaseClient) {
@@ -2113,6 +2142,9 @@
           nick_style: state.nickStyle,
           custom_tag: state.customTag,
           tag_style: state.tagStyle,
+          profile_banner: state.profileBanner,
+          banner_url: state.bannerUrl || null,
+          win_sound_url: state.winSoundUrl || null,
         }).eq("id", state.playerId);
       }
       if (toastMsg) showToast(toastMsg);
@@ -2139,6 +2171,9 @@
       }
       if ($("shopTagInputRow")) {
         $("shopTagInputRow").classList.toggle("hidden", shopActiveCat !== "TAG_STYLE");
+      }
+      if ($("shopBannerUploadRow")) {
+        $("shopBannerUploadRow").classList.toggle("hidden", !(shopActiveCat === "PROFILE_BANNER" && state.ownedCosmetics.includes("banner_custom")));
       }
       if ($("shopTagInput") && $("shopTagInput").value !== state.customTag) {
         $("shopTagInput").value = state.customTag || "";
@@ -2185,12 +2220,43 @@
           }
           if (cat === "AVATAR_FRAME") patch.avatarFrame = id;
           if (cat === "NICK_STYLE") patch.nickStyle = id;
+          if (cat === "PROFILE_BANNER") patch.profileBanner = id;
           if (cat === "TAG_STYLE") {
             patch.tagStyle = id;
             if (id !== "none" && !state.customTag) patch.customTag = "кабан";
           }
           await saveWebCosmetics(patch, owned ? "Одягнено!" : "Куплено та одягнено!");
         });
+      });
+    }
+
+    if ($("shopBannerFileInput")) {
+      $("shopBannerFileInput").addEventListener("change", async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f || !supabaseClient) return;
+        const img = new Image();
+        img.onload = async () => {
+          const out = document.createElement("canvas");
+          out.width = 720;
+          out.height = 240;
+          const ctx = out.getContext("2d");
+          const s = Math.max(720 / img.width, 240 / img.height);
+          const w = img.width * s;
+          const h = img.height * s;
+          ctx.drawImage(img, (720 - w) / 2, (240 - h) / 2, w, h);
+          out.toBlob(async (blob) => {
+            if (!blob) return;
+            const path = `banners/${state.playerId}.jpg`;
+            const { error } = await supabaseClient.storage.from("note_photos").upload(path, blob, { contentType: "image/jpeg", upsert: true });
+            if (!error) {
+              const { data: pub } = supabaseClient.storage.from("note_photos").getPublicUrl(path);
+              if (pub && pub.publicUrl) {
+                await saveWebCosmetics({ profileBanner: "banner_custom", bannerUrl: `${pub.publicUrl}?t=${Date.now()}` }, "Свій фон збережено!");
+              }
+            }
+          }, "image/jpeg", 0.82);
+        };
+        img.src = URL.createObjectURL(f);
       });
     }
 

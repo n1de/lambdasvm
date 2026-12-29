@@ -933,6 +933,20 @@ html, body {
   box-shadow: 0 0 0 2.5px #ff3b30, 0 0 14px rgba(175, 82, 222, 0.7) !important;
   animation: lsvmRainbowGlow 3s linear infinite;
 }
+.frame-frame_double_lambda {
+  box-shadow: 0 0 0 2px var(--accent), 0 0 0 5px color-mix(in srgb, var(--accent) 45%, transparent) !important;
+}
+.frame-frame_radar {
+  outline: 2px dashed #38bdf8;
+  outline-offset: 3px;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.55) !important;
+}
+.frame-frame_glitch {
+  box-shadow: -2.5px -1.5px 0 #00f5d4, 2.5px 1.5px 0 #ff2e63 !important;
+}
+.frame-frame_electric {
+  box-shadow: 0 0 0 2.5px #a855f7, 0 0 16px rgba(56, 189, 248, 0.7) !important;
+}
 @keyframes lsvmRainbowGlow {
   0% { filter: hue-rotate(0deg); }
   100% { filter: hue-rotate(360deg); }
@@ -945,6 +959,34 @@ html, body {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   font-weight: 900;
+}
+.nick-nick_pulse {
+  color: var(--accent) !important;
+  font-weight: 900;
+  animation: lsvmNickPulse 1.5s ease-in-out infinite alternate;
+}
+@keyframes lsvmNickPulse {
+  from { opacity: 0.55; text-shadow: 0 0 4px var(--accent); }
+  to { opacity: 1; text-shadow: 0 0 14px var(--accent); }
+}
+.nick-nick_chrome {
+  background: linear-gradient(90deg, #94a3b8, #ffffff, #64748b, #e2e8f0);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 900;
+  animation: lsvmWaveShift 2.4s linear infinite;
+}
+.nick-nick_wave {
+  background: linear-gradient(90deg, #00f5d4, #3b82f6, #af52de, #ff2e63, #00f5d4);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 900;
+  animation: lsvmWaveShift 2.2s linear infinite;
+}
+@keyframes lsvmWaveShift {
+  to { background-position: 200% center; }
 }
 .nick-nick_rainbow {
   background: linear-gradient(90deg, #ff3b30, #ff9500, #34c759, #3b82f6, #af52de);
