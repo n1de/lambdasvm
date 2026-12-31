@@ -339,7 +339,9 @@
     { id: "frame_gold", cat: "AVATAR_FRAME", title: "Золото", price: 120 },
     { id: "frame_double_lambda", cat: "AVATAR_FRAME", title: "Подвійне Λ-кільце", price: 140 },
     { id: "frame_fire_ice", cat: "AVATAR_FRAME", title: "Вогонь і лід", price: 150 },
+    { id: "frame_ice_crystal", cat: "AVATAR_FRAME", title: "Крижаний кристал", price: 160 },
     { id: "frame_radar", cat: "AVATAR_FRAME", title: "Радар", price: 180 },
+    { id: "frame_garland", cat: "AVATAR_FRAME", title: "Неонова гірлянда", price: 210 },
     { id: "frame_glitch", cat: "AVATAR_FRAME", title: "Глітч-злам", price: 220 },
     { id: "frame_electric", cat: "AVATAR_FRAME", title: "Електрична дуга", price: 260 },
     { id: "frame_rainbow", cat: "AVATAR_FRAME", title: "Райдужна RGB", price: 300 },
@@ -347,7 +349,9 @@
     { id: "nick_red", cat: "NICK_STYLE", title: "Червоний неон", price: 60 },
     { id: "nick_lime", cat: "NICK_STYLE", title: "Лайм", price: 60 },
     { id: "nick_gold", cat: "NICK_STYLE", title: "Золотий", price: 120 },
+    { id: "nick_frost", cat: "NICK_STYLE", title: "Морозний", price: 150 },
     { id: "nick_pulse", cat: "NICK_STYLE", title: "Неон-пульс", price: 180 },
+    { id: "nick_champagne", cat: "NICK_STYLE", title: "Шампанське", price: 190 },
     { id: "nick_chrome", cat: "NICK_STYLE", title: "Хром / металік", price: 200 },
     { id: "nick_wave", cat: "NICK_STYLE", title: "Хвильовий перелив", price: 240 },
     { id: "nick_rainbow", cat: "NICK_STYLE", title: "Райдужний", price: 250 },
@@ -359,8 +363,10 @@
     { id: "none", cat: "PROFILE_BANNER", title: "Стандартний", price: 0 },
     { id: "banner_grid", cat: "PROFILE_BANNER", title: "Неон-сітка", price: 100 },
     { id: "banner_scanline", cat: "PROFILE_BANNER", title: "Сканлайн", price: 140 },
+    { id: "banner_blizzard", cat: "PROFILE_BANNER", title: "Завірюха", price: 160 },
     { id: "banner_glitch", cat: "PROFILE_BANNER", title: "Глітч-градієнт", price: 180 },
     { id: "banner_cyber", cat: "PROFILE_BANNER", title: "Кібер-хвиля", price: 220 },
+    { id: "banner_aurora", cat: "PROFILE_BANNER", title: "Північне сяйво", price: 240 },
     { id: "banner_custom", cat: "PROFILE_BANNER", title: "Свій банер із фото (3:1)", price: 600 },
     { id: "win_sound_slot", cat: "WIN_SOUND", title: "Особистий звук перемоги", price: 300 },
   ];
@@ -378,7 +384,8 @@
     if (!el) return;
     el.classList.remove(
       "frame-frame_neon", "frame-frame_gold", "frame-frame_fire_ice", "frame-frame_rainbow",
-      "frame-frame_double_lambda", "frame-frame_radar", "frame-frame_glitch", "frame-frame_electric"
+      "frame-frame_double_lambda", "frame-frame_radar", "frame-frame_glitch", "frame-frame_electric",
+      "frame-frame_ice_crystal", "frame-frame_garland"
     );
     if (frameId && frameId !== "none") el.classList.add(`frame-${frameId}`);
   }
@@ -2151,6 +2158,9 @@
     }
 
     function renderWebShop() {
+      if ($("shopNyGiftCard")) {
+        $("shopNyGiftCard").classList.toggle("hidden", state.ownedCosmetics.includes("ny_2027_gift_claimed"));
+      }
       if ($("shopCoinsBadge")) $("shopCoinsBadge").textContent = `🪙 ${state.coins}`;
       const prevAv = $("shopPreviewAvatar");
       if (prevAv) {
@@ -2273,6 +2283,78 @@
         await saveWebCosmetics({ customTag: clean }, "Приписку збережено!");
       });
     }
+    if ($("btnClaimNyGift")) {
+      $("btnClaimNyGift").addEventListener("click", async () => {
+        if (state.ownedCosmetics.includes("ny_2027_gift_claimed")) return;
+        await saveWebCosmetics({
+          coins: state.coins + 200,
+          ownedCosmetics: [...new Set([...state.ownedCosmetics, "ny_2027_gift_claimed"])],
+        }, "З Новим роком! +200 монет!");
+      });
+    }
+
+    // --- Winter Mode: Snowfall Canvas + Top Neon Garland ---
+    (function initWebWinterMode() {
+      let winterOn = localStorage.getItem("lsvm_winter_mode") !== "0";
+      const cvs = $("snowCanvas");
+      const garland = $("winterGarland");
+      const btn = $("btnWinterToggle");
+      if (garland) {
+        const colors = ["#fbbf24", "#ff4d5a", "#38bdf8", "#34d399"];
+        garland.innerHTML = Array.from({ length: 11 }, (_, i) => {
+          const c = colors[i % colors.length];
+          return `<span class="winter-bulb" style="background:${c};box-shadow:0 0 8px ${c};animation-delay:${(i * 0.22).toFixed(2)}s"></span>`;
+        }).join("");
+      }
+      const flakes = Array.from({ length: 34 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 1.4 + Math.random() * 2.4,
+        sp: 0.0005 + Math.random() * 0.0012,
+        a: 0.22 + Math.random() * 0.45,
+        sway: Math.random() * Math.PI * 2,
+      }));
+      function applyWinterVisibility() {
+        if (cvs) cvs.classList.toggle("hidden", !winterOn);
+        if (garland) garland.classList.toggle("hidden", !winterOn);
+        if (btn) btn.style.opacity = winterOn ? "1" : "0.45";
+      }
+      applyWinterVisibility();
+      if (btn) {
+        btn.addEventListener("click", () => {
+          winterOn = !winterOn;
+          localStorage.setItem("lsvm_winter_mode", winterOn ? "1" : "0");
+          applyWinterVisibility();
+        });
+      }
+      if (cvs) {
+        const ctx = cvs.getContext("2d");
+        function resize() {
+          cvs.width = window.innerWidth;
+          cvs.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener("resize", resize);
+        function tick() {
+          if (winterOn) {
+            ctx.clearRect(0, 0, cvs.width, cvs.height);
+            ctx.fillStyle = "#e0f2fe";
+            for (const f of flakes) {
+              f.y = (f.y + f.sp) % 1;
+              f.sway += 0.015;
+              const px = (f.x * cvs.width + Math.sin(f.sway) * 14 + cvs.width) % cvs.width;
+              const py = f.y * cvs.height;
+              ctx.globalAlpha = f.a;
+              ctx.beginPath();
+              ctx.arc(px, py, f.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+    })();
 
     $("btnOnboardingSave").addEventListener("click", async () => {
       const n = $("onboardingNickInput").value.trim();

@@ -1,4 +1,4 @@
-const CACHE_NAME = "lsvm-pwa-v18";
+const CACHE_NAME = "lsvm-pwa-v19";
 const CORE_ASSETS = [
   "./",
   "./index.html",

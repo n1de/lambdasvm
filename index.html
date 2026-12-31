@@ -10,10 +10,12 @@
   <title>ΛСВМ</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="./styles.css?v=20261229e" />
+  <link rel="stylesheet" href="./styles.css?v=20261231a" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
+  <canvas id="snowCanvas" class="snow-canvas"></canvas>
+  <div id="winterGarland" class="winter-garland" aria-hidden="true"></div>
   <!-- Animated ΛСВМ Splash Overlay -->
   <div id="splashOverlay" class="splash-overlay">
     <div class="splash-inner">
@@ -35,6 +37,7 @@
         <button id="btnOpenWebProfile" class="icon-pill" title="Профіль" style="gap:5px;padding:0 10px;">
           <span id="topAvatarBadge">Λ</span>
         </button>
+        <button id="btnWinterToggle" class="icon-pill" title="Зимовий режим">❄</button>
         <button id="btnThemeReroll" class="icon-pill hidden" title="Нові кольори">🎲</button>
         <button id="btnThemeCycle" class="icon-pill" title="Змінити тему">☀️</button>
         <span id="connBadge" class="badge badge-muted">Офлайн</span>
@@ -416,6 +419,13 @@
 
         <!-- Shop -->
         <div id="funShopPanel" class="stack hidden">
+          <div id="shopNyGiftCard" class="card row-between hidden" style="border-color:rgba(56,189,248,0.55);background:rgba(56,189,248,0.12);">
+            <div>
+              <div class="title-sm" style="color:#7dd3fc;">Новорічний подарунок ΛСВМ</div>
+              <div class="label-small muted">+200 монет на зимову косметику</div>
+            </div>
+            <button id="btnClaimNyGift" class="btn btn-primary" style="background:#38bdf8;color:#000;">Забрати</button>
+          </div>
           <div class="card stack-sm">
             <div class="row-between">
               <span class="label-small accent">🛒 МАГАЗИН КОСМЕТИКИ</span>
@@ -804,6 +814,6 @@
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./config.js"></script>
-  <script src="./app.js?v=20261229e"></script>
+  <script src="./app.js?v=20261231a"></script>
 </body>
 </html>

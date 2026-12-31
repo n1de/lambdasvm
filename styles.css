@@ -947,6 +947,13 @@ html, body {
 .frame-frame_electric {
   box-shadow: 0 0 0 2.5px #a855f7, 0 0 16px rgba(56, 189, 248, 0.7) !important;
 }
+.frame-frame_ice_crystal {
+  box-shadow: 0 0 0 2.5px #7dd3fc, 0 0 16px rgba(224, 242, 254, 0.75) !important;
+}
+.frame-frame_garland {
+  box-shadow: 0 0 0 2.5px #fbbf24, 0 0 14px rgba(255, 77, 90, 0.65) !important;
+  animation: lsvmRainbowGlow 2.6s linear infinite;
+}
 @keyframes lsvmRainbowGlow {
   0% { filter: hue-rotate(0deg); }
   100% { filter: hue-rotate(360deg); }
@@ -985,8 +992,59 @@ html, body {
   font-weight: 900;
   animation: lsvmWaveShift 2.2s linear infinite;
 }
+.nick-nick_frost {
+  background: linear-gradient(90deg, #7dd3fc, #ffffff, #38bdf8, #e0f2fe);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 900;
+  animation: lsvmWaveShift 2.4s linear infinite;
+}
+.nick-nick_champagne {
+  background: linear-gradient(90deg, #f59e0b, #fffbeb, #fbbf24, #fde68a);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 900;
+  animation: lsvmWaveShift 2.4s linear infinite;
+}
 @keyframes lsvmWaveShift {
   to { background-position: 200% center; }
+}
+
+.snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 40;
+}
+
+.winter-garland {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  left: 0;
+  right: 0;
+  height: 18px;
+  pointer-events: none;
+  z-index: 41;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 0 10px;
+}
+
+.winter-bulb {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  animation: lsvmBulbPulse 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes lsvmBulbPulse {
+  from { opacity: 0.38; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1.15); }
 }
 .nick-nick_rainbow {
   background: linear-gradient(90deg, #ff3b30, #ff9500, #34c759, #3b82f6, #af52de);
